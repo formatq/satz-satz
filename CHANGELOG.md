@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-02
+
+### Added
+
+- **A1**, **A2**, and **B1** presets apply groups of grammar settings. The level shows **Custom** when the current grammar settings differ from all three presets.
+- The sentence type selector now offers `dass`, `wenn`, and `obwohl` alongside `weil`, with matching English and Russian translations.
+- Optional **Case and verb colours** mark entire noun phrases by case and highlight verbs in both themes. A key explains the colours, and the preference is saved locally.
+- A Docker build and `env/start.sh` for serving the production build locally.
+
+### Changed
+
+- Completed the personal pronouns for subjects, accusative objects, and dative objects. The selectors distinguish feminine singular `sie`, plural `sie`, and formal `Sie` where applicable. When an accusative pronoun becomes the subject in the passive, the verb agrees with it, as in `mich → ich werde` and `uns → wir werden`.
+
 ## [1.8.0] - 2026-12-02
 
 ### Added
@@ -109,7 +122,8 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Replaced the original four-dial, pregenerated-variant prototype with runtime sentence composition and progressive feature disclosure.
 - Redesigned the interface around fixed-width selector blocks, stable 1–8 UI positions, and beginner-friendly English/Russian chrome.
 
-[Unreleased]: https://github.com/formatq/satz-satz/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/formatq/satz-satz/compare/a5f5e50ed49b23af28d11e3384a657f623d83ca1...HEAD
+[2.0.0]: https://github.com/formatq/satz-satz/compare/6d0e9db91c84a35b56c51a948015c59864121342...a5f5e50ed49b23af28d11e3384a657f623d83ca1
 [1.8.0]: https://github.com/formatq/satz-satz/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/formatq/satz-satz/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/formatq/satz-satz/compare/v1.5.0...v1.6.0

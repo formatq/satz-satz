@@ -52,7 +52,7 @@ Each of the three noun phrases — Subject, Accusative, Dative — has a **der/e
 
 All configuration is in the top-left hamburger menu.
 
-- **Level presets** (**A1**, **A2**, **B1**, **Custom**) apply a named combination of menu settings (A1 enables subject pronouns and sentence types; A2 adds dative, adjective, and tense; B1 adds passive voice). Any manual menu toggle change switches back to **Custom**.
+- **Level presets** apply a named combination of menu settings. **A1** enables subject pronouns and sentence types. **A2** adds dative, adjective, and tense. **B1** adds passive voice. The level shows **Custom** when the current grammar settings differ from all three presets.
 - **Subject as pronoun**, Modal verb, Dative object, Adjective, Tense, Voice, and Sentence type reveal their corresponding selector.
 - **Dative object** adds a recipient in the Mittelfeld: before an accusative noun, after an accusative pronoun, and before the `von` agent in Passiv. Translations render it as a Russian dative (active) or «для …» (passive) and as an English for-phrase.
 - Articles are not in the menu: each noun phrase has its own der/ein switch in the selector header. The accusative switch drives adjective endings (weak after der-words, mixed after ein-words) and negation (`kein-` for an indefinite object, `nicht` otherwise).

@@ -8,6 +8,26 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    version: '2.0.0',
+    date: '2026-12-02',
+    items: {
+      en: [
+        'Completed the subject pronouns with feminine singular sie, es, and formal Sie. The selector distinguishes the three readings of sie and Sie.',
+        'Added A1, A2, and B1 grammar presets. The level shows Custom when the current grammar settings differ from all three presets.',
+        'Added subordinate clauses with dass, wenn, and obwohl alongside weil, with English and Russian translations.',
+        'Completed the accusative and dative pronouns. In the passive, a promoted pronoun takes the nominative and determines verb agreement (mich → ich werde).',
+        'Added optional case and verb colours with a key in both themes. The app remembers your preference.',
+      ],
+      ru: [
+        'В список местоимений для подлежащего добавлены sie (она), es и вежливое Sie. В списке отдельно обозначены sie (она), sie (они) и Sie (Вы).',
+        'Добавлены наборы настроек грамматики A1, A2 и B1. Если текущие настройки грамматики отличаются от всех трёх наборов, отображается уровень «Свой».',
+        'Помимо weil, для придаточных предложений теперь доступны dass, wenn и obwohl с переводами на английский и русский.',
+        'Дополнены списки местоимений в аккузативе и дативе. Если местоимение становится подлежащим в пассиве, оно принимает форму именительного падежа, а глагол согласуется с ним (mich → ich werde).',
+        'В светлой и тёмной темах можно включить цветовое выделение падежей и глаголов. Под переводом есть подсказка к цветам, а настройка сохраняется.',
+      ],
+    },
+  },
+  {
     version: '1.8.0',
     date: '2026-12-02',
     items: {
