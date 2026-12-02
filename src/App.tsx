@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useState, type CSSProperties } from 'react'
+import { version as APP_VERSION } from '../package.json'
 import { HistoryFeed } from './components/HistoryFeed'
 import { Selector } from './components/Selector'
 import { Sentence } from './components/Sentence'
@@ -12,6 +13,7 @@ import {
   isValueAvailable,
   MENU_TOGGLES,
 } from './de/grammar'
+import { CHANGELOG } from './lib/changelog'
 import { makeInitialState, reduce, type AppState } from './lib/reducer'
 import type { Lang, Toggles } from './lib/types'
 import { decodeSelectionFromHash, encodeSelectionToHash } from './lib/url'
@@ -21,6 +23,7 @@ const THEME_KEY = 'satz-satz-theme'
 const INITIAL_HASH = encodeSelectionToHash(initialSelection())
 
 type Theme = 'dark' | 'light'
+type Modal = 'about' | 'changelog' | null
 
 const LANGS: { id: Lang; label: string }[] = [
   { id: 'ru', label: 'Русский' },
@@ -42,6 +45,10 @@ const UI: Record<Lang, {
   aboutKicker: string
   aboutTitle: string
   about: string[]
+  versionLabel: (version: string) => string
+  changelogButton: string
+  changelogKicker: string
+  changelogTitle: string
   history: string
   showAll: (count: number) => string
   less: string
@@ -64,6 +71,10 @@ const UI: Record<Lang, {
       'The selectors control the subject, verb, object, tense, active and passive voice, and more. Highlighted words show the grammatical effect of every change.',
       'Use the mouse, mouse wheel, or keyboard: ← → changes a dimension, ↑ ↓ changes a value, 1–9 jumps directly, and R picks a random sentence.',
     ],
+    versionLabel: (version) => `Version ${version}`,
+    changelogButton: 'Changelog',
+    changelogKicker: 'Release notes',
+    changelogTitle: 'Changelog',
     history: 'History', showAll: (count) => `show all ${count}`, less: 'show less', settingsAria: 'Settings', languageAria: 'Translation language', themeAria: 'Colour theme', closeAria: 'Close',
     randomTitle: 'Random sentence (R)', randomAria: 'Random sentence',
   },
@@ -79,6 +90,10 @@ const UI: Record<Lang, {
       'Селекторы управляют подлежащим, глаголом, дополнением, временем, активным и пассивным залогом и другими частями. Выделенные слова показывают грамматический результат каждого изменения.',
       'Используйте мышь, колёсико или клавиатуру: ← → меняют параметр, ↑ ↓ — значение, 1–9 сразу выбирают нужный блок, а R создаёт случайное предложение.',
     ],
+    versionLabel: (version) => `Версия ${version}`,
+    changelogButton: 'История изменений',
+    changelogKicker: 'Обновления',
+    changelogTitle: 'История изменений',
     history: 'История', showAll: (count) => `показать все (${count})`, less: 'свернуть', settingsAria: 'Настройки', languageAria: 'Язык перевода', themeAria: 'Цветовая тема', closeAria: 'Закрыть',
     randomTitle: 'Случайное предложение (R)', randomAria: 'Случайное предложение',
   },
@@ -126,7 +141,7 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang)
   const [langOpen, setLangOpen] = useState(false)
   const [theme, setTheme] = useState<Theme>(initialTheme)
-  const [aboutOpen, setAboutOpen] = useState(false)
+  const [modal, setModal] = useState<Modal>(null)
   const ui = UI[lang]
 
   const chooseLang = (next: Lang) => {
@@ -206,8 +221,8 @@ export default function App() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return
       if (event.key === 'Escape') {
-        if (aboutOpen) {
-          setAboutOpen(false)
+        if (modal) {
+          setModal(null)
           event.preventDefault()
         } else if (menuOpen) {
           setMenuOpen(false)
@@ -218,7 +233,7 @@ export default function App() {
         }
         return
       }
-      if (aboutOpen) return
+      if (modal) return
       switch (event.key) {
         case 'ArrowLeft':
           dispatch({ type: 'move-active', direction: -1 })
@@ -250,7 +265,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [dialSlotsSignature, aboutOpen, menuOpen, langOpen])
+  }, [dialSlotsSignature, modal, menuOpen, langOpen])
 
   const variant = compose(state.selection)
   const visibleDialCount = dialSlots.length
@@ -373,25 +388,37 @@ export default function App() {
                   </button>
                 </div>
               </div>
-              <button
-                type="button"
-                className="about-button"
-                onClick={() => {
-                  setMenuOpen(false)
-                  setAboutOpen(true)
-                }}
-              >
-                {ui.aboutButton}
-              </button>
+              <div className="menu-footer">
+                <button
+                  type="button"
+                  className="menu-footer-button"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    setModal('about')
+                  }}
+                >
+                  {ui.aboutButton}
+                </button>
+                <button
+                  type="button"
+                  className="menu-footer-button"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    setModal('changelog')
+                  }}
+                >
+                  {ui.changelogButton}
+                </button>
+              </div>
             </div>
           </>
         )}
       </div>
-      {aboutOpen && (
+      {modal === 'about' && (
         <div className="about-layer" role="presentation">
-          <div className="about-backdrop" onClick={() => setAboutOpen(false)} />
+          <div className="about-backdrop" onClick={() => setModal(null)} />
           <section className="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title">
-            <button type="button" className="about-close" aria-label={ui.closeAria} autoFocus onClick={() => setAboutOpen(false)}>
+            <button type="button" className="about-close" aria-label={ui.closeAria} autoFocus onClick={() => setModal(null)}>
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
                 <path d="M1 1l12 12M13 1L1 13" />
               </svg>
@@ -401,6 +428,45 @@ export default function App() {
             <p>{ui.about[0]}</p>
             <p>{ui.about[1]}</p>
             <p className="about-note">{ui.about[2]}</p>
+            <div className="about-footer">
+              <span className="about-version">{ui.versionLabel(APP_VERSION)}</span>
+              <button
+                type="button"
+                className="about-changelog-link"
+                onClick={() => setModal('changelog')}
+              >
+                {ui.changelogButton}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+      {modal === 'changelog' && (
+        <div className="about-layer" role="presentation">
+          <div className="about-backdrop" onClick={() => setModal(null)} />
+          <section className="about-dialog changelog-dialog" role="dialog" aria-modal="true" aria-labelledby="changelog-title">
+            <button type="button" className="about-close" aria-label={ui.closeAria} autoFocus onClick={() => setModal(null)}>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+                <path d="M1 1l12 12M13 1L1 13" />
+              </svg>
+            </button>
+            <div className="about-kicker">{ui.changelogKicker}</div>
+            <h2 id="changelog-title">{ui.changelogTitle}</h2>
+            <div className="changelog-list">
+              {CHANGELOG.map((release) => (
+                <article key={release.version} className="changelog-release">
+                  <header className="changelog-release-head">
+                    <span className="changelog-version">v{release.version}</span>
+                    <time className="changelog-date" dateTime={release.date}>{release.date}</time>
+                  </header>
+                  <ul className="changelog-items">
+                    {release.items[lang].map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
           </section>
         </div>
       )}

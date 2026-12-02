@@ -598,24 +598,35 @@ kbd.selector-key {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
-.about-button {
+.menu-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin-top: 6px;
-  padding: 10px 4px 2px;
-  border: 0;
+  padding-top: 8px;
   border-top: 1px solid var(--rule);
+}
+
+.menu-footer-button {
+  width: 100%;
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
   font-size: 0.8125rem;
   text-align: left;
-  transition: color 150ms var(--ease);
+  transition: color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
-.about-button:hover {
+.menu-footer-button:hover {
+  background: var(--panel-hover);
   color: var(--fg);
 }
 
-/* About dialog -------------------------------------------------------- */
+/* About & Changelog dialogs ------------------------------------------- */
 .about-layer {
   position: fixed;
   inset: 0;
@@ -671,6 +682,39 @@ kbd.selector-key {
   font-size: 0.8125rem;
 }
 
+.about-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.about-version {
+  color: var(--dim);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-changelog-link {
+  padding: 4px 8px;
+  margin: -4px -8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.about-changelog-link:hover {
+  background: var(--panel-hover);
+  color: var(--fg);
+}
+
 .about-close {
   position: absolute;
   top: 16px;
@@ -691,6 +735,75 @@ kbd.selector-key {
 .about-close:hover {
   background: var(--panel-hover);
   color: var(--fg);
+}
+
+.changelog-dialog {
+  width: min(36rem, 100%);
+  max-height: min(82dvh, 42rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.changelog-list {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 8px;
+  margin-right: -8px;
+  scrollbar-color: var(--scrollbar) transparent;
+  scrollbar-width: thin;
+}
+
+.changelog-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.changelog-list::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border-radius: 6px;
+}
+
+.changelog-release {
+  padding: 14px 0;
+}
+
+.changelog-release:first-child {
+  padding-top: 2px;
+}
+
+.changelog-release + .changelog-release {
+  border-top: 1px solid var(--rule);
+}
+
+.changelog-release-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.changelog-version {
+  color: var(--fg);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.changelog-date {
+  color: var(--dim);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.changelog-items {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--soft);
 }
 
 .lang .settings-menu {
@@ -785,5 +898,8 @@ kbd.selector-key {
 @media (max-width: 500px) {
   .selectors {
     grid-template-columns: repeat(var(--dial-columns-small), 148px);
+  }
+  .about-dialog {
+    padding: 24px;
   }
 }

@@ -24,7 +24,7 @@ The selected values always form a grammatical sentence. With a modal verb, Perfe
 
 The Subject, Accusative, and Dative selectors each carry a small **der/ein** switch in their header: every noun phrase chooses its own definite or indefinite article (`Ein Mann öffnet einer Frau eine Tür`), with bare plurals (`Kinder`, `von Kindern`) and full declension in the passive (`von einem Mann`). The switch hides while the phrase is a pronoun.
 
-The menu also offers negation, pronoun modes for the accusative and dative slots, light/dark themes, and an About panel. An accusative pronoun locks the adjective because a pronoun cannot take one; with two pronouns the accusative precedes the dative (`Der Mann öffnet sie mir`).
+The menu also offers negation, pronoun modes for the accusative and dative slots, light/dark themes, an About panel with the current version, and an in-app Changelog. An accusative pronoun locks the adjective because a pronoun cannot take one; with two pronouns the accusative precedes the dative (`Der Mann öffnet sie mir`).
 
 ## Interface and controls
 
@@ -56,6 +56,6 @@ See [CHANGELOG.md](CHANGELOG.md) for notable changes.
 
 ## Deploy
 
-Pushes to `main` deploy to GitHub Pages via `.github/workflows/deploy.yml`. The workflow builds with the `/satz-satz/` base path; local development stays at `/`.
+Pushes to `main` deploy to GitHub Pages via `.github/workflows/deploy.yml`. The workflow builds with `/satz-satz/` base path; local development stays at `/`.
 
 Sibling of [words-words](https://github.com/formatq/words-words), an English phrasal-verb trainer.

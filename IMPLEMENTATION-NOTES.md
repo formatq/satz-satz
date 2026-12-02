@@ -18,10 +18,11 @@ Working notes for maintainers. Read `SPEC-DE.md` for product behaviour; this doc
 - `src/lib/diff.ts` — token-level LCS diff.
 - `src/lib/navigation.ts` — clamped stepping.
 - `src/lib/url.ts` — hash serialization, deserialization, deep linking, and URL state consistency.
+- `src/lib/changelog.ts` — localised EN/RU user-facing release notes shown in the Changelog modal.
 - `src/components/Sentence.tsx` — sentence tokens, diff animation, translation.
 - `src/components/Selector.tsx` — a fixed-width selector, wheel accumulator, three-row viewport, and expand button.
 - `src/components/HistoryFeed.tsx` — typed newest history entry.
-- `src/App.tsx` — UI slot mapping, keyboard handling, randomizer trigger, URL hash sync, EN/RU interface copy, menu, language/theme persistence, and About dialog.
+- `src/App.tsx` — UI slot mapping, keyboard handling, randomizer trigger, URL hash sync, EN/RU interface copy, menu, language/theme persistence, and About/Changelog dialogs.
 - `src/index.css` — responsive layout and the dark/light CSS-variable themes.
 
 ## Grammar and UI slots
@@ -56,19 +57,20 @@ Russian and English are composed from fields in the same morphology tables. They
 - Value navigation is clamped, never cyclic. Only active-selector navigation wraps and skips hidden dimensions.
 - `R` or the header dice button dispatches `randomize`, sampling valid available values across enabled dials (retrying up to 10 times so consecutive rolls avoid repeating the same sentence).
 - State syncs to `window.location.hash` via `replaceState` once selection diverges from the initial state (or when a hash is already present), and `hashchange` dispatches `set-selection`. `decodeSelectionFromHash` clamps out-of-range indices and enforces the same toggle dependencies and availability snapping as the reducer.
-- `Escape` closes the About dialog, settings menu, or language picker; background dial shortcuts are suppressed while About is open.
+- `Escape` closes the About or Changelog dialog, settings menu, or language picker; background dial shortcuts are suppressed while a dialog is open.
 - The normal selector viewport is exactly three values; its start offset follows the selected index. The **show all** button is local component state.
 - Sentence animation is replayed by changing token keys with the reducer generation counter. Do not delay state while an animation runs.
 - Mouse clicks clear the browser focus ring; `:focus-visible` restores a deliberate focus indicator for keyboard Tab navigation.
 - History stores monotonic entry IDs and both translations; `HistoryFeed` only replays the typewriter animation for new entries, so changing language redraws immediately without recomposition or retyping.
 
-## Language, theme, and About state
+## Language, theme, About, and Changelog state
 
 `App.tsx` owns the non-grammar UI state:
 
 - `satz-satz-lang` stores `en` or `ru`; the browser locale supplies the initial default.
 - `satz-satz-theme` stores `dark` or `light`; otherwise `prefers-color-scheme` supplies the default.
-- The `UI` dictionary contains every surrounding English/Russian string, including About, selector expansion labels, and accessibility labels. Add new user-facing chrome to both locales.
+- The `UI` dictionary contains every surrounding English/Russian string, including About, Changelog headers, selector expansion labels, and accessibility labels. Add new user-facing chrome to both locales.
+- `App.tsx` imports `version` directly from `package.json` for the About dialog; `src/lib/changelog.test.ts` asserts that `CHANGELOG[0].version` matches it.
 
 The language picker changes translations, `document.documentElement.lang`, and UI copy. The theme effect writes `data-theme` on the root element; all visual colours should use the CSS variables in `index.css` so both themes remain coherent.
 
@@ -87,7 +89,7 @@ npm test
 npm run build
 ```
 
-For visual verification, test a wide desktop viewport, a 700 px three-column viewport, and a 393 px two-column viewport. Check both languages and themes, the About dialog, feature toggles, keyboard navigation, the randomizer (`R` / dice button), URL hash deep-linking and reload, unavailable tense values with a modal, and a long sentence under the fixed mobile controls.
+For visual verification, test a wide desktop viewport, a 700 px three-column viewport, and a 393 px two-column viewport. Check both languages and themes, the About and Changelog dialogs, feature toggles, keyboard navigation, the randomizer (`R` / dice button), URL hash deep-linking and reload, unavailable tense values with a modal, and a long sentence under the fixed mobile controls.
 
 ## Deployment
 

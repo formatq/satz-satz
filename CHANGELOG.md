@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-02
+
+### Added
+
+- In-app user-facing **Changelog** dialog accessible from the hamburger menu footer (and linked from About), displaying localised English and Russian release notes in `src/lib/changelog.ts`.
+- Version label in the **About** dialog, sourced from `package.json`.
+- Two unit tests in `src/lib/changelog.test.ts` ensuring the in-app changelog stays aligned with the current version and provides non-empty EN/RU entries (109 total).
+
 ## [1.7.0] - 2026-12-02
 
 ### Changed
@@ -101,7 +109,8 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Replaced the original four-dial, pregenerated-variant prototype with runtime sentence composition and progressive feature disclosure.
 - Redesigned the interface around fixed-width selector blocks, stable 1–8 UI positions, and beginner-friendly English/Russian chrome.
 
-[Unreleased]: https://github.com/formatq/satz-satz/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/formatq/satz-satz/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/formatq/satz-satz/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/formatq/satz-satz/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/formatq/satz-satz/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/formatq/satz-satz/compare/v1.4.0...v1.5.0

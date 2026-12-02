@@ -58,14 +58,15 @@ All configuration is in the top-left hamburger menu.
 - **Accusative as pronoun** swaps the Accusative column to `ihn/sie/es` (nominative `er/sie/es` in Passiv). It locks Adjective and hides the accusative article switch.
 - **Dative as pronoun** swaps the Dative column to the full personal paradigm `mir … ihnen` and hides the dative article switch. The entry is locked until Dative object is on and resets together with it. Pronoun order follows the Mittelfeld rule: a pronoun precedes a noun phrase, and the accusative pronoun precedes the dative one (`öffnet sie mir`).
 - **Appearance** switches between light and dark themes.
-- **About** explains the trainer in the selected interface language.
+- **About** explains the trainer in the selected interface language and displays the current app version.
+- **Changelog** shows user-facing release notes per version in the selected interface language, opened from the menu or from About.
 
 Turning a dimension off resets its value to the default. Values made unavailable by another choice snap to the first allowed value.
 
 ## Interaction and layout
 
 - Click a value to choose it. Wheel movement over a selector is accumulated in ~40 px steps.
-- `←` / `→` move the active visible selector cyclically; `↑` / `↓` step values without wrapping; `1`–`9` select the associated logical UI position when it is visible; `Escape` closes an open menu, language picker, or About dialog.
+- `←` / `→` move the active visible selector cyclically; `↑` / `↓` step values without wrapping; `1`–`9` select the associated logical UI position when it is visible; `Escape` closes an open menu, language picker, About dialog, or Changelog dialog.
 - `R` or the dice button randomises enabled visible selectors.
 - State syncs to `window.location.hash` and restores automatically on page load.
 - Every selector is 148 px wide. It displays a three-row sliding window by default; **show all** expands the complete list.
@@ -75,7 +76,7 @@ Turning a dimension off resets its value to the default. Values made unavailable
 
 ## Languages, themes, and About
 
-The top-right picker selects English or Russian. It controls the translation line, history translations, interface labels, menu copy, selector expansion labels, and About content. The choice persists as `satz-satz-lang`; Russian is the default only for Russian browser locales, otherwise English is used.
+The top-right picker selects English or Russian. It controls the translation line, history translations, interface labels, menu copy, selector expansion labels, About content, and Changelog entries. The choice persists as `satz-satz-lang`; Russian is the default only for Russian browser locales, otherwise English is used.
 
 Both translations are composed from the same morphology tables as the German sentence. They are intended as meaning anchors, not as exhaustive grammar instruction.
 
@@ -92,7 +93,7 @@ The internal grammar model retains separate noun and pronoun data sources for Su
 - A fresh load shows a grammatical Präsens sentence with an indefinite object article and only Subject, Verb, and Accusative selectors.
 - All German grammar combinations produced by enabled controls are valid; Passiv Perfekt uses `worden`, and adjective/article/pronoun agreement is correct.
 - Changing a value highlights the changed German tokens without blocking further input.
-- Language and theme selections persist across reloads; English and Russian localise the surrounding interface and About content.
+- Language and theme selections persist across reloads; English and Russian localise the surrounding interface, About content, and Changelog.
 - Keyboard, click, and wheel controls work with the stable 1–9 UI positions.
 - `R` and dice button roll random valid combinations among enabled dials.
 - Active dial indices and feature toggles persist in `window.location.hash` and restore on reload or hash change.
