@@ -5,6 +5,8 @@ interface SelectorProps {
   /** Full hover explanation; the visible label may be a short case name (Accusative). */
   labelTitle?: string
   values: string[]
+  /** Optional per-value glosses (e.g. distinguishing sie/Sie in the active UI language). */
+  hints?: (string | undefined)[]
   index: number
   active: boolean
   /** Per-value availability (e.g. Perfekt/Futur while a modal is active). */
@@ -31,6 +33,7 @@ export function Selector({
   label,
   labelTitle,
   values,
+  hints,
   index,
   active,
   available,
@@ -102,19 +105,23 @@ export function Selector({
         className={`selector${active ? ' selector-active' : ''}`}
         onClick={onActivate}
       >
-        {shown.map(({ value, i }) => (
-          <button
-            key={value}
-            type="button"
-            className={`option${i === index ? ' option-current' : ''}${
-              available[i] ? '' : ' option-unavailable'
-            }`}
-            disabled={!available[i]}
-            onClick={() => onSelect(i)}
-          >
-            {value}
-          </button>
-        ))}
+        {shown.map(({ value, i }) => {
+          const hint = hints?.[i]
+          return (
+            <button
+              key={i}
+              type="button"
+              className={`option${i === index ? ' option-current' : ''}${
+                available[i] ? '' : ' option-unavailable'
+              }`}
+              disabled={!available[i]}
+              onClick={() => onSelect(i)}
+            >
+              {value}
+              {hint && <span className="option-hint"> ({hint})</span>}
+            </button>
+          )
+        })}
       </div>
       <button
         type="button"

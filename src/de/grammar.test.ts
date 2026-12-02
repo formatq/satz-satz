@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Selection, Toggles } from '../lib/types'
-import { compose, DIAL, initialSelection } from './grammar'
+import { compose, DIAL, dialHints, DIALS, initialSelection } from './grammar'
 
 // Value indices, for readable test setups:
 // subject: 0 der Mann · 1 die Frau · 2 das Kind · 3 die Kinder
@@ -10,7 +10,7 @@ import { compose, DIAL, initialSelection } from './grammar'
 // tense:   0 Präsens · 1 Präteritum · 2 Perfekt · 3 Futur I
 // voice:   0 Aktiv · 1 Passiv
 // satzart: 0 Hauptsatz · 1 Frage · 2 Nebensatz
-// person:  0 ich · 1 du · 2 er · 3 wir · 4 ihr · 5 sie
+// person:  0 ich · 1 du · 2 er · 3 sie (she) · 4 es · 5 wir · 6 ihr · 7 sie (they) · 8 Sie (formal)
 // modal:   0 können · 1 müssen · 2 wollen
 // recipient: 0 der Frau · 1 dem Kind · 2 dem Mann · 3 den Kindern
 // accPronoun: 0 ihn · 1 sie · 2 es
@@ -191,8 +191,8 @@ describe('accusative pronoun', () => {
     const both = { toggles: { person: true, objectPronoun: true } }
     expect(de({ ...both, person: 2, accPronoun: 1, voice: 1 })).toBe('Sie wird von ihm geöffnet.')
     expect(ru({ ...both, person: 2, accPronoun: 1, voice: 1 })).toBe('Она открывается им.')
-    expect(de({ ...both, person: 5, voice: 1 })).toBe('Er wird von ihnen geöffnet.')
-    expect(ru({ ...both, person: 5, voice: 1 })).toBe('Он открывается ими.')
+    expect(de({ ...both, person: 7, voice: 1 })).toBe('Er wird von ihnen geöffnet.')
+    expect(ru({ ...both, person: 7, voice: 1 })).toBe('Он открывается ими.')
   })
 
   it('agrees the Russian passive past with the pronoun gender', () => {
@@ -358,7 +358,7 @@ describe('modal verbs', () => {
     const person = { toggles: { modal: true, person: true } }
     expect(de({ ...person, person: 0 })).toBe('Ich kann die Tür öffnen.')
     expect(de({ ...person, person: 1, modal: 2 })).toBe('Du willst die Tür öffnen.')
-    expect(de({ ...person, person: 4, modal: 1 })).toBe('Ihr müsst die Tür öffnen.')
+    expect(de({ ...person, person: 6, modal: 1 })).toBe('Ihr müsst die Tür öffnen.')
     expect(ru({ ...person, person: 0 })).toBe('Я могу открыть дверь.')
   })
 
@@ -445,39 +445,97 @@ describe('negation', () => {
 describe('person', () => {
   const on = { toggles: { person: true } }
 
+  it('lists pronouns in ich, du, er, sie, es, wir, ihr, sie, Sie order', () => {
+    expect(DIALS[DIAL.person].values).toEqual(['ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr', 'sie', 'Sie'])
+  })
+
   it('conjugates through the whole paradigm in Präsens', () => {
     expect(de({ ...on, person: 0 })).toBe('Ich öffne die Tür.')
     expect(de({ ...on, person: 1 })).toBe('Du öffnest die Tür.')
     expect(de({ ...on, person: 2 })).toBe('Er öffnet die Tür.')
-    expect(de({ ...on, person: 3 })).toBe('Wir öffnen die Tür.')
-    expect(de({ ...on, person: 4 })).toBe('Ihr öffnet die Tür.')
-    expect(de({ ...on, person: 5 })).toBe('Sie öffnen die Tür.')
+    expect(de({ ...on, person: 3 })).toBe('Sie öffnet die Tür.')
+    expect(de({ ...on, person: 4 })).toBe('Es öffnet die Tür.')
+    expect(de({ ...on, person: 5 })).toBe('Wir öffnen die Tür.')
+    expect(de({ ...on, person: 6 })).toBe('Ihr öffnet die Tür.')
+    expect(de({ ...on, person: 7 })).toBe('Sie öffnen die Tür.')
+    expect(de({ ...on, person: 8 })).toBe('Sie öffnen die Tür.')
     expect(ru({ ...on, person: 0 })).toBe('Я открываю дверь.')
-    expect(ru({ ...on, person: 4 })).toBe('Вы открываете дверь.')
+    expect(ru({ ...on, person: 3 })).toBe('Она открывает дверь.')
+    expect(ru({ ...on, person: 4 })).toBe('Оно открывает дверь.')
+    expect(ru({ ...on, person: 6 })).toBe('Вы открываете дверь.')
+    expect(ru({ ...on, person: 7 })).toBe('Они открывают дверь.')
+    expect(ru({ ...on, person: 8 })).toBe('Вы открываете дверь.')
+    expect(en({ ...on, person: 3 })).toBe('She opens the door.')
+    expect(en({ ...on, person: 4 })).toBe('It opens the door.')
+    expect(en({ ...on, person: 7 })).toBe('They open the door.')
+    expect(en({ ...on, person: 8 })).toBe('You open the door.')
   })
 
   it('conjugates the auxiliaries (wirst!) and splits separable verbs', () => {
     expect(de({ ...on, person: 1, verb: 2 })).toBe('Du machst die Tür auf.')
     expect(de({ ...on, person: 0, verb: 2, tense: 2 })).toBe('Ich habe die Tür aufgemacht.')
     expect(de({ ...on, person: 1, tense: 3 })).toBe('Du wirst die Tür öffnen.')
-    expect(de({ ...on, person: 4, tense: 2 })).toBe('Ihr habt die Tür geöffnet.')
+    expect(de({ ...on, person: 6, tense: 2 })).toBe('Ihr habt die Tür geöffnet.')
     expect(de({ ...on, person: 1, tense: 1 })).toBe('Du öffnetest die Tür.')
   })
 
-  it('declines the person in the Passiv von-phrase', () => {
+  it('declines the person in the Passiv von-phrase, keeping formal Ihnen capitalized', () => {
     expect(de({ ...on, person: 0, voice: 1 })).toBe('Die Tür wird von mir geöffnet.')
-    expect(de({ ...on, person: 3, voice: 1 })).toBe('Die Tür wird von uns geöffnet.')
+    expect(de({ ...on, person: 3, voice: 1 })).toBe('Die Tür wird von ihr geöffnet.')
+    expect(de({ ...on, person: 4, voice: 1 })).toBe('Die Tür wird von ihm geöffnet.')
+    expect(de({ ...on, person: 5, voice: 1 })).toBe('Die Tür wird von uns geöffnet.')
+    expect(de({ ...on, person: 8, voice: 1 })).toBe('Die Tür wird von Ihnen geöffnet.')
     expect(ru({ ...on, person: 0, voice: 1 })).toBe('Дверь открывается мной.')
+    expect(ru({ ...on, person: 3, voice: 1 })).toBe('Дверь открывается ей.')
+    expect(ru({ ...on, person: 4, voice: 1 })).toBe('Дверь открывается им.')
+    expect(ru({ ...on, person: 8, voice: 1 })).toBe('Дверь открывается Вами.')
+    expect(en({ ...on, person: 3, voice: 1 })).toBe('The door is opened by her.')
+    expect(en({ ...on, person: 4, voice: 1 })).toBe('The door is opened by it.')
+    expect(en({ ...on, person: 8, voice: 1 })).toBe('The door is opened by you.')
   })
 
-  it('keeps person agreement in Frage and Nebensatz', () => {
+  it('keeps person agreement and mid-clause capitalization in Frage and Nebensatz', () => {
     const satz = { toggles: { person: true, satzart: true } }
     expect(de({ ...satz, person: 1, verb: 2, satzart: 1 })).toBe('Machst du die Tür auf?')
     expect(de({ ...satz, person: 0, verb: 2, satzart: 2 })).toBe('…, weil ich die Tür aufmache.')
+    // sie (she) vs sie (they) vs formal Sie mid-clause
+    expect(de({ ...satz, person: 3, satzart: 1 })).toBe('Öffnet sie die Tür?')
+    expect(de({ ...satz, person: 4, satzart: 1 })).toBe('Öffnet es die Tür?')
+    expect(de({ ...satz, person: 7, satzart: 1 })).toBe('Öffnen sie die Tür?')
+    expect(de({ ...satz, person: 8, satzart: 1 })).toBe('Öffnen Sie die Tür?')
+    expect(de({ ...satz, person: 3, verb: 2, satzart: 2 })).toBe('…, weil sie die Tür aufmacht.')
+    expect(de({ ...satz, person: 7, verb: 2, satzart: 2 })).toBe('…, weil sie die Tür aufmachen.')
+    expect(de({ ...satz, person: 8, verb: 2, satzart: 2 })).toBe('…, weil Sie die Tür aufmachen.')
+    expect(en({ ...satz, person: 3, satzart: 1 })).toBe('Does she open the door?')
+    expect(en({ ...satz, person: 7, satzart: 1 })).toBe('Do they open the door?')
+    expect(en({ ...satz, person: 8, satzart: 1 })).toBe('Do you open the door?')
+    expect(en({ ...satz, person: 8, satzart: 2 })).toBe('…, because you open the door.')
+    expect(ru({ ...satz, person: 8, satzart: 2 })).toBe('…, потому что Вы открываете дверь.')
+  })
+
+  it('agrees Russian past, future, and modal forms for sie (she), es, and formal Sie', () => {
+    expect(ru({ ...on, person: 3, tense: 1 })).toBe('Она открыла дверь.')
+    expect(ru({ ...on, person: 4, tense: 1 })).toBe('Оно открыло дверь.')
+    expect(ru({ ...on, person: 8, tense: 1 })).toBe('Вы открыли дверь.')
+    expect(ru({ ...on, person: 8, tense: 3 })).toBe('Вы откроете дверь.')
+    expect(ru({ ...on, person: 3, modal: 1, toggles: { person: true, modal: true } })).toBe('Она должна открыть дверь.')
+    expect(ru({ ...on, person: 4, modal: 1, toggles: { person: true, modal: true } })).toBe('Оно должно открыть дверь.')
+    expect(ru({ ...on, person: 8, modal: 0, toggles: { person: true, modal: true } })).toBe('Вы можете открыть дверь.')
+    expect(ru({ ...on, person: 8, modal: 1, toggles: { person: true, modal: true } })).toBe('Вы должны открыть дверь.')
+    expect(ru({ ...on, person: 8, modal: 1, tense: 1, toggles: { person: true, modal: true } })).toBe(
+      'Вы должны были открыть дверь.',
+    )
+  })
+
+  it('distinguishes the three sie/Sie entries in the selector in both EN and RU', () => {
+    const enHints = dialHints(DIAL.person, 'en')
+    const ruHints = dialHints(DIAL.person, 'ru')
+    expect(new Set([enHints[3], enHints[7], enHints[8]].filter(Boolean)).size).toBe(3)
+    expect(new Set([ruHints[3], ruHints[7], ruHints[8]].filter(Boolean)).size).toBe(3)
   })
 
   it('falls back to the Subjekt dial while the toggle is off', () => {
-    expect(de({ person: 3, toggles: { person: false } })).toBe('Der Mann öffnet die Tür.')
+    expect(de({ person: 5, toggles: { person: false } })).toBe('Der Mann öffnet die Tür.')
   })
 })
 

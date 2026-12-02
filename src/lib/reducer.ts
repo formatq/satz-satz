@@ -49,18 +49,23 @@ export function makeInitialState(overrideSelection?: Selection): AppState {
 
 /**
  * Commits a new selection: recomposes the sentence, diffs it against the
- * previous one and pushes history — but only if the sentence actually changed
- * (a toggle flipped while its dimension sits at the default changes nothing).
+ * previous one and pushes history — but only if the sentence or its meaning
+ * actually changed (a toggle flipped while its dimension sits at the default
+ * changes nothing; sie (they) vs Sie (formal) shares German text in Hauptsatz
+ * while changing meaning).
  */
 function withSelection(state: AppState, selection: Selection, active: number): AppState {
   const prev = compose(state.selection)
   const next = compose(selection)
   const de = sentenceText(next)
-  if (de === sentenceText(prev)) return { ...state, selection, active }
+  if (de === sentenceText(prev) && next.ru === prev.ru && next.en === prev.en) {
+    return { ...state, selection, active }
+  }
   const generation = state.generation + 1
   const entry = { id: generation, de, ru: next.ru, en: next.en }
-  const history =
-    state.history[0]?.de === de ? state.history : [entry, ...state.history].slice(0, HISTORY_CAP)
+  const top = state.history[0]
+  const sameAsTop = top?.de === de && top.ru === next.ru && top.en === next.en
+  const history = sameAsTop ? state.history : [entry, ...state.history].slice(0, HISTORY_CAP)
   return {
     ...state,
     selection,

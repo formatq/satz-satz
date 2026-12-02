@@ -6,6 +6,7 @@ import { Sentence } from './components/Sentence'
 import {
   compose,
   DIAL,
+  dialHints,
   DIALS,
   initialSelection,
   isDialDisabled,
@@ -311,6 +312,7 @@ export default function App() {
               labelTitle={title}
               article={article}
               values={dial.values}
+              hints={dialHints(dialIndex, lang)}
               index={state.selection.indices[dialIndex]}
               active={state.active === dialIndex}
               available={dial.values.map((_, valueIndex) => isValueAvailable(dialIndex, valueIndex, toggles))}

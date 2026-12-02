@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DIAL, initialSelection } from '../de/grammar'
+import { compose, DIAL, initialSelection } from '../de/grammar'
 import { decodeSelectionFromHash, encodeSelectionToHash } from './url'
 
 describe('url state', () => {
@@ -22,6 +22,26 @@ describe('url state', () => {
     const hash = encodeSelectionToHash(sel)
     const decoded = decodeSelectionFromHash(hash)
     expect(decoded).toEqual(sel)
+  })
+
+  it('roundtrips all new Person pronoun indices in ich..Sie order', () => {
+    for (const [idx, expectedDe, expectedEn] of [
+      [3, 'Sie öffnet eine Tür.', 'She opens a door.'],
+      [4, 'Es öffnet eine Tür.', 'It opens a door.'],
+      [5, 'Wir öffnen eine Tür.', 'We open a door.'],
+      [6, 'Ihr öffnet eine Tür.', 'You open a door.'],
+      [7, 'Sie öffnen eine Tür.', 'They open a door.'],
+      [8, 'Sie öffnen eine Tür.', 'You open a door.'],
+    ] as const) {
+      const sel = initialSelection()
+      sel.toggles.person = true
+      sel.indices[DIAL.person] = idx
+      const decoded = decodeSelectionFromHash(encodeSelectionToHash(sel))
+      expect(decoded).toEqual(sel)
+      const variant = compose(decoded!)
+      expect(variant.de.map(([t]) => t).join(' ') + variant.end).toBe(expectedDe)
+      expect(variant.en).toBe(expectedEn)
+    }
   })
 
   it('snaps unavailable tense values when modal is enabled', () => {

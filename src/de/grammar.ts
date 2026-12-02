@@ -3,7 +3,7 @@
 // space into the thousands; the same hand-encoded tables now compose the
 // sentence on the fly (still synchronous, still zero network requests).
 
-import type { Selection, SentenceVariant, Toggles, Token } from '../lib/types'
+import type { Lang, Selection, SentenceVariant, Toggles, Token } from '../lib/types'
 
 // ---------------------------------------------------------------------------
 // Tables
@@ -22,6 +22,10 @@ interface Subject {
   enA?: string
   enByA?: string
   person: Person
+  /** Russian conjugation row when it differs from German `person` (formal Sie uses 3pl in German, 2pl in Russian). */
+  ruPerson?: Person
+  /** Disambiguating selector gloss in each UI language (used for the three sie/Sie entries). */
+  hint?: Record<Lang, string>
   ru: string
   ruGender: RuGender
   ruInstr: string
@@ -57,13 +61,22 @@ const PERSONS: Subject[] = [
     de: 'er', von: 'von ihm', person: 2, ru: 'он', ruGender: 'm', ruInstr: 'им', en: 'he', enBy: 'by him',
   },
   {
+    de: 'sie', von: 'von ihr', person: 2, hint: { en: 'she', ru: 'она' }, ru: 'она', ruGender: 'f', ruInstr: 'ей', en: 'she', enBy: 'by her',
+  },
+  {
+    de: 'es', von: 'von ihm', person: 2, ru: 'оно', ruGender: 'n', ruInstr: 'им', en: 'it', enBy: 'by it',
+  },
+  {
     de: 'wir', von: 'von uns', person: 3, ru: 'мы', ruGender: 'pl', ruInstr: 'нами', en: 'we', enBy: 'by us',
   },
   {
     de: 'ihr', von: 'von euch', person: 4, ru: 'вы', ruGender: 'pl', ruInstr: 'вами', en: 'you', enBy: 'by you',
   },
   {
-    de: 'sie', von: 'von ihnen', person: 5, ru: 'они', ruGender: 'pl', ruInstr: 'ими', en: 'they', enBy: 'by them',
+    de: 'sie', von: 'von ihnen', person: 5, hint: { en: 'they', ru: 'они' }, ru: 'они', ruGender: 'pl', ruInstr: 'ими', en: 'they', enBy: 'by them',
+  },
+  {
+    de: 'Sie', von: 'von Ihnen', person: 5, ruPerson: 4, hint: { en: 'formal you', ru: 'Вы, вежл.' }, ru: 'Вы', ruGender: 'pl', ruInstr: 'Вами', en: 'you', enBy: 'by you',
   },
 ]
 
@@ -344,6 +357,12 @@ export const DIALS: DialSpec[] = [
   { id: 'datPronoun', label: 'Pronomen (Dativ)', values: DAT_PRONOUNS.map((p) => p.de) },
 ]
 
+/** Per-value glosses for dials with homographs (e.g. the three sie/Sie pronouns). */
+export function dialHints(dial: number, lang: Lang): (string | undefined)[] {
+  if (DIALS[dial].id !== 'person') return []
+  return PERSONS.map((p) => p.hint?.[lang])
+}
+
 /** Everything configurable, in hamburger-menu order: dials first, then features. */
 export const MENU_TOGGLES: { key: keyof Toggles; label: string }[] = [
   { key: 'person', label: 'Subjekt als Pronomen' },
@@ -607,6 +626,7 @@ function ruModalPres(modal: Modal, person: Person, gender: RuGender): string {
 /** Clause body without final punctuation or leading capital. */
 function russianBody(c: Ctx, tense: Tense, voice: Voice): string {
   const { subject, verb, modal, object, adjective } = c
+  const ruPerson = subject.ruPerson ?? subject.person
   // Russian negates with "не" before the (finite) verb, for nicht and kein alike.
   const ne = c.neg ? 'не ' : ''
   if (voice === 'Aktiv') {
@@ -624,17 +644,17 @@ function russianBody(c: Ctx, tense: Tense, voice: Voice): string {
       const form =
         tense === 'Präteritum'
           ? modal.ru.past[subject.ruGender]
-          : ruModalPres(modal, subject.person, subject.ruGender)
+          : ruModalPres(modal, ruPerson, subject.ruGender)
       return `${subj} ${ne}${form} ${verb.ru.inf} ${obj}`
     }
     switch (tense) {
       case 'Präsens':
-        return `${subj} ${ne}${verb.ru.pres[subject.person]} ${obj}`
+        return `${subj} ${ne}${verb.ru.pres[ruPerson]} ${obj}`
       case 'Präteritum':
       case 'Perfekt':
         return `${subj} ${ne}${verb.ru.past[subject.ruGender]} ${obj}`
       case 'Futur I':
-        return `${subj} ${ne}${verb.ru.fut[subject.person]} ${obj}`
+        return `${subj} ${ne}${verb.ru.fut[ruPerson]} ${obj}`
     }
   }
   const objSubj = c.accPron

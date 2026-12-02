@@ -14,7 +14,7 @@ The first screen deliberately contains only Subject, Verb, and Object. The rest 
 
 The UI has nine stable numbered positions. A hidden optional position retains its number, and noun/pronoun sources share one position — there is never a separate pronoun column.
 
-1. **Subject** — `der Mann`, `die Frau`, `das Kind`, `die Kinder`; with **Subject as pronoun**, the same slot instead contains `ich`, `du`, `er`, `wir`, `ihr`, `sie`.
+1. **Subject** — `der Mann`, `die Frau`, `das Kind`, `die Kinder`; with **Subject as pronoun**, the same slot instead contains `ich`, `du`, `er`, `sie` (she), `es`, `wir`, `ihr`, `sie` (they), `Sie` (formal).
 2. **Verb** — `öffnen`, `reparieren`, `aufmachen`, `zumachen`.
 3. **Modal verb** — `können`, `müssen`, `wollen`.
 4. **Accusative** (the direct object) — `die Tür`, `der Schrank`, `das Fenster`; with **Accusative as pronoun**, the same slot instead contains `ihn`, `sie`, `es`. The short case label carries a full hover explanation.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DIAL } from '../de/grammar'
+import { DIAL, DIALS } from '../de/grammar'
 import { makeInitialState, reduce, type AppState, type Action } from './reducer'
 
 function run(...actions: Action[]): AppState {
@@ -71,6 +71,24 @@ describe('reducer', () => {
     expect(state.generation).toBe(1)
   })
 
+  it('records a history entry when switching between sie (they) and formal Sie changes translation', () => {
+    const state = run(
+      { type: 'toggle', key: 'person' },
+      { type: 'select', dial: DIAL.person, index: 7 },
+      { type: 'select', dial: DIAL.person, index: 8 },
+    )
+    expect(state.history[0]).toMatchObject({
+      de: 'Sie öffnen eine Tür.',
+      en: 'You open a door.',
+      ru: 'Вы открываете дверь.',
+    })
+    expect(state.history[1]).toMatchObject({
+      de: 'Sie öffnen eine Tür.',
+      en: 'They open a door.',
+      ru: 'Они открывают дверь.',
+    })
+  })
+
   it('the dative pronoun swaps the recipient dial and resets with the dative dimension', () => {
     const state = run(
       { type: 'toggle', key: 'dative' },
@@ -115,7 +133,7 @@ describe('reducer', () => {
     const state = run(
       { type: 'activate', dial: DIAL.subject },
       { type: 'toggle', key: 'person' },
-      { type: 'select', dial: DIAL.person, index: 3 },
+      { type: 'select', dial: DIAL.person, index: 5 },
     )
     expect(state.active).toBe(DIAL.person)
     expect(state.history[0].de).toBe('Wir öffnen eine Tür.')
@@ -231,6 +249,12 @@ describe('reducer', () => {
     expect(state.selection.indices[DIAL.verb]).toBeLessThan(4)
     expect(state.selection.indices[DIAL.object]).toBeGreaterThanOrEqual(0)
     expect(state.selection.indices[DIAL.object]).toBeLessThan(3)
+  })
+
+  it('randomize selects valid indices across all 9 Person values when enabled', () => {
+    const state = run({ type: 'toggle', key: 'person' }, { type: 'randomize' })
+    expect(state.selection.indices[DIAL.person]).toBeGreaterThanOrEqual(0)
+    expect(state.selection.indices[DIAL.person]).toBeLessThan(DIALS[DIAL.person].values.length)
   })
 
   it('randomize respects modal restriction on tense (only Präsens / Präteritum)', () => {
