@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compose, DIAL, initialSelection } from '../de/grammar'
+import { activePreset, compose, DIAL, initialSelection, PRESET_IDS, PRESETS } from '../de/grammar'
 import { decodeSelectionFromHash, encodeSelectionToHash } from './url'
 
 describe('url state', () => {
@@ -41,6 +41,16 @@ describe('url state', () => {
       const variant = compose(decoded!)
       expect(variant.de.map(([t]) => t).join(' ') + variant.end).toBe(expectedDe)
       expect(variant.en).toBe(expectedEn)
+    }
+  })
+
+  it('roundtrips A1, A2, and B1 presets cleanly', () => {
+    for (const id of PRESET_IDS) {
+      const sel = initialSelection()
+      sel.toggles = { ...sel.toggles, ...PRESETS[id] }
+      const decoded = decodeSelectionFromHash(encodeSelectionToHash(sel))
+      expect(decoded).toEqual(sel)
+      expect(activePreset(decoded!.toggles)).toBe(id)
     }
   })
 

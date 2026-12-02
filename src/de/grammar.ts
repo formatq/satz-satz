@@ -3,7 +3,7 @@
 // space into the thousands; the same hand-encoded tables now compose the
 // sentence on the fly (still synchronous, still zero network requests).
 
-import type { Lang, Selection, SentenceVariant, Toggles, Token } from '../lib/types'
+import type { Lang, PresetChoice, PresetId, Selection, SentenceVariant, Toggles, Token } from '../lib/types'
 
 // ---------------------------------------------------------------------------
 // Tables
@@ -363,8 +363,20 @@ export function dialHints(dial: number, lang: Lang): (string | undefined)[] {
   return PERSONS.map((p) => p.hint?.[lang])
 }
 
+export type MenuToggleKey =
+  | 'person'
+  | 'modal'
+  | 'dative'
+  | 'adjective'
+  | 'tenses'
+  | 'voice'
+  | 'satzart'
+  | 'negation'
+  | 'objectPronoun'
+  | 'dativePronoun'
+
 /** Everything configurable, in hamburger-menu order: dials first, then features. */
-export const MENU_TOGGLES: { key: keyof Toggles; label: string }[] = [
+export const MENU_TOGGLES: { key: MenuToggleKey; label: string }[] = [
   { key: 'person', label: 'Subjekt als Pronomen' },
   { key: 'modal', label: 'Modalverb' },
   { key: 'dative', label: 'Dativobjekt' },
@@ -376,6 +388,62 @@ export const MENU_TOGGLES: { key: keyof Toggles; label: string }[] = [
   { key: 'objectPronoun', label: 'Akkusativ als Pronomen' },
   { key: 'dativePronoun', label: 'Dativ als Pronomen' },
 ]
+
+export const PRESET_IDS: readonly PresetId[] = ['a1', 'a2', 'b1']
+
+/**
+ * Named selections of existing menu settings (per-phrase article switches stay outside).
+ * A1 covers basic clauses, questions, and subject pronouns; A2 adds past tenses,
+ * adjectives, and dative; B1 adds passive voice.
+ */
+export const PRESETS: Record<PresetId, Record<MenuToggleKey, boolean>> = {
+  a1: {
+    person: true,
+    modal: false,
+    dative: false,
+    adjective: false,
+    tenses: false,
+    voice: false,
+    satzart: true,
+    negation: false,
+    objectPronoun: false,
+    dativePronoun: false,
+  },
+  a2: {
+    person: true,
+    modal: false,
+    dative: true,
+    adjective: true,
+    tenses: true,
+    voice: false,
+    satzart: true,
+    negation: false,
+    objectPronoun: false,
+    dativePronoun: false,
+  },
+  b1: {
+    person: true,
+    modal: false,
+    dative: true,
+    adjective: true,
+    tenses: true,
+    voice: true,
+    satzart: true,
+    negation: false,
+    objectPronoun: false,
+    dativePronoun: false,
+  },
+}
+
+export function activePreset(toggles: Toggles): PresetChoice {
+  for (const id of PRESET_IDS) {
+    const preset = PRESETS[id]
+    if (MENU_TOGGLES.every(({ key }) => toggles[key] === preset[key])) {
+      return id
+    }
+  }
+  return 'custom'
+}
 
 /** Menu entries locked in the current state: a pronoun object takes no adjective,
  *  and the dative pronoun needs the dative dimension to exist first.

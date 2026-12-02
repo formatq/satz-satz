@@ -4,6 +4,7 @@ import { HistoryFeed } from './components/HistoryFeed'
 import { Selector } from './components/Selector'
 import { Sentence } from './components/Sentence'
 import {
+  activePreset,
   compose,
   DIAL,
   dialHints,
@@ -13,10 +14,11 @@ import {
   isToggleLocked,
   isValueAvailable,
   MENU_TOGGLES,
+  PRESET_IDS,
 } from './de/grammar'
 import { CHANGELOG } from './lib/changelog'
 import { makeInitialState, reduce, type AppState } from './lib/reducer'
-import type { Lang, Toggles } from './lib/types'
+import type { Lang, PresetChoice, Toggles } from './lib/types'
 import { decodeSelectionFromHash, encodeSelectionToHash } from './lib/url'
 
 const LANG_KEY = 'satz-satz-lang'
@@ -36,6 +38,9 @@ const UI: Record<Lang, {
   /** Full hover explanations for the short case labels. */
   dialTitles: { object: string; recipient: string }
   articleTitle: string
+  presets: string
+  presetLabels: Record<PresetChoice, string>
+  presetAria: string
   toggles: Record<keyof Toggles, string>
   dimensions: string
   options: string
@@ -64,6 +69,9 @@ const UI: Record<Lang, {
     dials: { subject: 'Subject', verb: 'Verb', modal: 'Modal verb', object: 'Accusative', recipient: 'Dative', adjective: 'Adjective', tense: 'Tense', voice: 'Voice', satzart: 'Sentence type' },
     dialTitles: { object: 'Accusative object — the direct object (wen? was?)', recipient: 'Dative object — the recipient (wem?)' },
     articleTitle: 'Definite (der) or indefinite (ein) article',
+    presets: 'Level',
+    presetLabels: { a1: 'A1', a2: 'A2', b1: 'B1', custom: 'Custom' },
+    presetAria: 'Grammar level',
     toggles: { person: 'Subject as pronoun', modal: 'Modal verb', dative: 'Dative object', adjective: 'Adjective', tenses: 'Tense', voice: 'Voice', satzart: 'Sentence type', indefinite: 'Indefinite article', subjectIndefinite: 'Indefinite subject article', recipientIndefinite: 'Indefinite dative article', negation: 'Negation', objectPronoun: 'Accusative as pronoun', dativePronoun: 'Dative as pronoun' },
     dimensions: 'Dimensions', options: 'Options', appearance: 'Appearance', light: 'Light', dark: 'Dark',
     aboutButton: 'About Satz-Satz', aboutKicker: 'About the project', aboutTitle: 'Satz-Satz',
@@ -83,6 +91,9 @@ const UI: Record<Lang, {
     dials: { subject: 'Подлежащее', verb: 'Глагол', modal: 'Модальный глагол', object: 'Аккузатив', recipient: 'Датив', adjective: 'Прилагательное', tense: 'Время', voice: 'Залог', satzart: 'Тип предложения' },
     dialTitles: { object: 'Дополнение в аккузативе — прямое дополнение (wen? was?)', recipient: 'Дополнение в дативе — получатель (wem?)' },
     articleTitle: 'Определённый (der) или неопределённый (ein) артикль',
+    presets: 'Уровень',
+    presetLabels: { a1: 'A1', a2: 'A2', b1: 'B1', custom: 'Свой' },
+    presetAria: 'Уровень грамматики',
     toggles: { person: 'Подлежащее — местоимение', modal: 'Модальный глагол', dative: 'Дательное дополнение', adjective: 'Прилагательное', tenses: 'Время', voice: 'Залог', satzart: 'Тип предложения', indefinite: 'Неопределённый артикль', subjectIndefinite: 'Неопределённый артикль подлежащего', recipientIndefinite: 'Неопределённый артикль датива', negation: 'Отрицание', objectPronoun: 'Аккузатив — местоимение', dativePronoun: 'Датив — местоимение' },
     dimensions: 'Параметры', options: 'Опции', appearance: 'Оформление', light: 'Светлая', dark: 'Тёмная',
     aboutButton: 'О Satz-Satz', aboutKicker: 'О проекте', aboutTitle: 'Satz-Satz',
@@ -165,6 +176,7 @@ export default function App() {
   }, [lang])
 
   const { toggles } = state.selection
+  const preset = activePreset(toggles)
   // Person and Subjekt are two ways to fill the same grammatical slot. The
   // UI deliberately gives that slot one permanent home and one shortcut.
   // Noun-phrase slots carry a der/ein switch; it hides when the phrase has no
@@ -361,6 +373,30 @@ export default function App() {
           <>
             <div className="settings-backdrop" onClick={() => setMenuOpen(false)} />
             <div className="settings-menu feature-menu">
+              <div className="menu-group">
+                <div className="menu-group-title">{ui.presets}</div>
+                <div className="preset-choice" role="group" aria-label={ui.presetAria}>
+                  {PRESET_IDS.map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={preset === id ? 'theme-current' : ''}
+                      aria-pressed={preset === id}
+                      onClick={() => dispatch({ type: 'preset', id })}
+                    >
+                      {ui.presetLabels[id]}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className={preset === 'custom' ? 'theme-current' : ''}
+                    aria-pressed={preset === 'custom'}
+                    disabled={preset !== 'custom'}
+                  >
+                    {ui.presetLabels.custom}
+                  </button>
+                </div>
+              </div>
               <div className="menu-group">
                 <div className="menu-group-title">{ui.dimensions}</div>
                 {dimensionToggles.map(renderToggle)}

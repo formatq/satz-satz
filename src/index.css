@@ -488,6 +488,10 @@ kbd.selector-key {
   top: calc(100% + 8px);
   left: 0;
   min-width: 280px;
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+  scrollbar-color: var(--scrollbar) transparent;
+  scrollbar-width: thin;
   padding: 12px 16px 16px;
   border: 1px solid var(--menu-border);
   border-radius: 12px;
@@ -577,30 +581,48 @@ kbd.selector-key {
   outline-offset: 2px;
 }
 
+.preset-choice,
 .theme-choice {
   display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: 4px;
   padding: 4px;
   border-radius: 8px;
   background: var(--panel-hover);
 }
 
+.preset-choice {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+}
+
+.theme-choice {
+  grid-template-columns: 1fr 1fr;
+}
+
+.preset-choice button,
 .theme-choice button {
   min-height: 28px;
+  padding: 0 10px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
   font-size: 0.8125rem;
+  white-space: nowrap;
   transition: color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
-.theme-choice button:hover {
+.preset-choice button:hover:not(:disabled),
+.theme-choice button:hover:not(:disabled) {
   color: var(--fg);
 }
 
+.preset-choice button:disabled {
+  color: var(--dim);
+  cursor: default;
+}
+
+.preset-choice .theme-current,
 .theme-choice .theme-current {
   background: var(--panel);
   color: var(--fg);
@@ -902,6 +924,7 @@ kbd.selector-key {
   }
   .settings-menu {
     max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 64px);
   }
 }
 

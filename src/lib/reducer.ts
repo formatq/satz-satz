@@ -1,7 +1,15 @@
-import { compose, DIAL, DIALS, initialSelection, isDialDisabled, isValueAvailable } from '../de/grammar'
+import {
+  compose,
+  DIAL,
+  DIALS,
+  initialSelection,
+  isDialDisabled,
+  isValueAvailable,
+  PRESETS,
+} from '../de/grammar'
 import { diffTokens } from './diff'
 import { stepClamped } from './navigation'
-import type { Selection, SentenceVariant, Toggles } from './types'
+import type { PresetId, Selection, SentenceVariant, Toggles } from './types'
 
 export interface HistoryEntry {
   id: number
@@ -26,6 +34,7 @@ export type Action =
   | { type: 'activate'; dial: number }
   | { type: 'move-active'; direction: 1 | -1 }
   | { type: 'toggle'; key: keyof Toggles }
+  | { type: 'preset'; id: PresetId }
   | { type: 'randomize' }
   | { type: 'set-selection'; selection: Selection }
 
@@ -76,6 +85,40 @@ function withSelection(state: AppState, selection: Selection, active: number): A
   }
 }
 
+function applyToggleChange(state: AppState, rawToggles: Toggles): AppState {
+  const nextToggles = { ...rawToggles }
+  const indices = state.selection.indices.slice()
+  // A dial disabled by its toggle pins back to the default value, so the
+  // greyed-out dial and the sentence agree.
+  if (!nextToggles.tenses) indices[DIAL.tense] = 0
+  if (!nextToggles.voice) indices[DIAL.voice] = 0
+  if (!nextToggles.satzart) indices[DIAL.satzart] = 0
+  if (!nextToggles.person) indices[DIAL.person] = 0
+  if (!nextToggles.modal) indices[DIAL.modal] = 0
+  if (!nextToggles.objectPronoun) indices[DIAL.accPronoun] = 0
+  if (!nextToggles.dative) {
+    indices[DIAL.recipient] = 0
+    // The article switch and the pronoun mode belong to the dative dimension.
+    nextToggles.recipientIndefinite = false
+    nextToggles.dativePronoun = false
+  }
+  if (!nextToggles.dativePronoun) indices[DIAL.datPronoun] = 0
+  // A value made unavailable (e.g. Perfekt/Futur I when a modal turns on)
+  // snaps to the first available one.
+  for (let dial = 0; dial < DIALS.length; dial++) {
+    if (!isValueAvailable(dial, indices[dial], nextToggles)) {
+      const first = DIALS[dial].values.findIndex((_, index) =>
+        isValueAvailable(dial, index, nextToggles),
+      )
+      if (first !== -1) indices[dial] = first
+    }
+  }
+  const active = isDialDisabled(state.active, nextToggles)
+    ? DIALS.findIndex((_, dial) => !isDialDisabled(dial, nextToggles))
+    : state.active
+  return withSelection(state, { indices, toggles: nextToggles }, active)
+}
+
 export function reduce(state: AppState, action: Action): AppState {
   const { toggles } = state.selection
   switch (action.type) {
@@ -118,39 +161,11 @@ export function reduce(state: AppState, action: Action): AppState {
       return withSelection(state, { ...state.selection, indices }, dial)
     }
 
-    case 'toggle': {
-      const nextToggles = { ...toggles, [action.key]: !toggles[action.key] }
-      const indices = state.selection.indices.slice()
-      // A dial disabled by its toggle pins back to the default value, so the
-      // greyed-out dial and the sentence agree.
-      if (!nextToggles.tenses) indices[DIAL.tense] = 0
-      if (!nextToggles.voice) indices[DIAL.voice] = 0
-      if (!nextToggles.satzart) indices[DIAL.satzart] = 0
-      if (!nextToggles.person) indices[DIAL.person] = 0
-      if (!nextToggles.modal) indices[DIAL.modal] = 0
-      if (!nextToggles.objectPronoun) indices[DIAL.accPronoun] = 0
-      if (!nextToggles.dative) {
-        indices[DIAL.recipient] = 0
-        // The article switch and the pronoun mode belong to the dative dimension.
-        nextToggles.recipientIndefinite = false
-        nextToggles.dativePronoun = false
-      }
-      if (!nextToggles.dativePronoun) indices[DIAL.datPronoun] = 0
-      // A value made unavailable (e.g. Perfekt/Futur I when a modal turns on)
-      // snaps to the first available one.
-      for (let dial = 0; dial < DIALS.length; dial++) {
-        if (!isValueAvailable(dial, indices[dial], nextToggles)) {
-          const first = DIALS[dial].values.findIndex((_, index) =>
-            isValueAvailable(dial, index, nextToggles),
-          )
-          if (first !== -1) indices[dial] = first
-        }
-      }
-      const active = isDialDisabled(state.active, nextToggles)
-        ? DIALS.findIndex((_, dial) => !isDialDisabled(dial, nextToggles))
-        : state.active
-      return withSelection(state, { indices, toggles: nextToggles }, active)
-    }
+    case 'toggle':
+      return applyToggleChange(state, { ...toggles, [action.key]: !toggles[action.key] })
+
+    case 'preset':
+      return applyToggleChange(state, { ...toggles, ...PRESETS[action.id] })
 
     case 'set-selection': {
       const active = isDialDisabled(state.active, action.selection.toggles)

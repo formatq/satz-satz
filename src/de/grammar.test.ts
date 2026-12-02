@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Selection, Toggles } from '../lib/types'
-import { compose, DIAL, dialHints, DIALS, initialSelection } from './grammar'
+import { activePreset, compose, DIAL, dialHints, DIALS, initialSelection, isDialDisabled, isValueAvailable, PRESETS } from './grammar'
 
 // Value indices, for readable test setups:
 // subject: 0 der Mann · 1 die Frau · 2 das Kind · 3 die Kinder
@@ -641,5 +641,39 @@ describe('toggles pin disabled dimensions', () => {
 
   it('pins the voice to Aktiv while Genus Verbi is off', () => {
     expect(de({ voice: 1, toggles: { voice: false } })).toBe('Der Mann öffnet die Tür.')
+  })
+})
+
+describe('presets', () => {
+  it('detects custom on initial selection and matches a1, a2, b1', () => {
+    const init = initialSelection()
+    expect(activePreset(init.toggles)).toBe('custom')
+    for (const id of ['a1', 'a2', 'b1'] as const) {
+      const toggles = { ...init.toggles, ...PRESETS[id] }
+      expect(activePreset(toggles)).toBe(id)
+      // Article switches stay outside presets and do not switch to custom.
+      expect(activePreset({ ...toggles, indefinite: false, subjectIndefinite: true })).toBe(id)
+    }
+  })
+
+  it('progresses from A1 (clauses & questions) to A2 (tenses, adjectives, dative) to B1 (passive)', () => {
+    const base = initialSelection().toggles
+    const a1 = { ...base, ...PRESETS.a1 }
+    const a2 = { ...base, ...PRESETS.a2 }
+    const b1 = { ...base, ...PRESETS.b1 }
+
+    expect(isDialDisabled(DIAL.satzart, a1)).toBe(false)
+    expect(isDialDisabled(DIAL.tense, a1)).toBe(true)
+    expect(isDialDisabled(DIAL.adjective, a1)).toBe(true)
+    expect(isDialDisabled(DIAL.voice, a1)).toBe(true)
+
+    expect(isDialDisabled(DIAL.tense, a2)).toBe(false)
+    expect(isValueAvailable(DIAL.tense, 2, a2)).toBe(true) // Perfekt stays reachable in A2
+    expect(isDialDisabled(DIAL.adjective, a2)).toBe(false)
+    expect(isDialDisabled(DIAL.recipient, a2)).toBe(false)
+    expect(isDialDisabled(DIAL.voice, a2)).toBe(true)
+
+    expect(isDialDisabled(DIAL.voice, b1)).toBe(false)
+    expect(isValueAvailable(DIAL.tense, 2, b1)).toBe(true)
   })
 })

@@ -5,6 +5,9 @@ export type Token = [text: string, role: TokenRole]
 /** Translation language for the line under the sentence and the history feed. */
 export type Lang = 'ru' | 'en'
 
+export type PresetId = 'a1' | 'a2' | 'b1'
+export type PresetChoice = PresetId | 'custom'
+
 export interface SentenceVariant {
   de: Token[]
   /** End mark for the German sentence ('.' or '?'); translations carry their own. */

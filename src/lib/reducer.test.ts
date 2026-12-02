@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DIAL, DIALS } from '../de/grammar'
+import { activePreset, DIAL, DIALS } from '../de/grammar'
 import { makeInitialState, reduce, type AppState, type Action } from './reducer'
 
 function run(...actions: Action[]): AppState {
@@ -236,6 +236,48 @@ describe('reducer', () => {
       { type: 'select', dial: DIAL.adjective, index: 2 },
     )
     expect(state.history[0].de).toBe('Der Mann öffnet eine kaputte Tür.')
+  })
+
+  it('applies A1, A2, B1 presets and switches back to Custom on manual toggle adjustments', () => {
+    const a1 = run({ type: 'preset', id: 'a1' })
+    expect(activePreset(a1.selection.toggles)).toBe('a1')
+    expect(a1.active).toBe(DIAL.person)
+    expect(a1.history[0].de).toBe('Ich öffne eine Tür.')
+
+    // Manual toggle switches to Custom.
+    const customFromA1 = reduce(a1, { type: 'toggle', key: 'negation' })
+    expect(activePreset(customFromA1.selection.toggles)).toBe('custom')
+    expect(customFromA1.history[0].de).toBe('Ich öffne keine Tür.')
+
+    // A2 adds tenses, adjectives and dative (and clears negation back to A2 preset).
+    const a2 = reduce(customFromA1, { type: 'preset', id: 'a2' })
+    expect(activePreset(a2.selection.toggles)).toBe('a2')
+    expect(a2.history[0].de).toBe('Ich öffne der Frau eine alte Tür.')
+    const a2Perfekt = run(
+      { type: 'preset', id: 'a2' },
+      { type: 'select', dial: DIAL.tense, index: 2 },
+      { type: 'select', dial: DIAL.satzart, index: 2 },
+    )
+    expect(a2Perfekt.history[0].de).toBe('…, weil ich der Frau eine alte Tür geöffnet habe.')
+
+    // B1 adds passive voice; stepping back down to A1 resets disabled dials and active marker.
+    const b1 = reduce(a2Perfekt, { type: 'preset', id: 'b1' })
+    expect(activePreset(b1.selection.toggles)).toBe('b1')
+    const b1Passiv = run(
+      { type: 'preset', id: 'b1' },
+      { type: 'toggle', key: 'recipientIndefinite' },
+      { type: 'select', dial: DIAL.voice, index: 1 },
+      { type: 'select', dial: DIAL.tense, index: 2 },
+    )
+    expect(activePreset(b1Passiv.selection.toggles)).toBe('b1')
+    expect(b1Passiv.history[0].de).toBe('Eine alte Tür ist einer Frau von mir geöffnet worden.')
+
+    const backToA1 = reduce(b1Passiv, { type: 'preset', id: 'a1' })
+    expect(activePreset(backToA1.selection.toggles)).toBe('a1')
+    expect(backToA1.selection.indices[DIAL.tense]).toBe(0)
+    expect(backToA1.selection.indices[DIAL.voice]).toBe(0)
+    expect(backToA1.selection.toggles.recipientIndefinite).toBe(false)
+    expect(backToA1.active).toBe(DIAL.person)
   })
 
   it('randomize selects valid indices for enabled dials while keeping disabled dials at 0', () => {
