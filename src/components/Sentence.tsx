@@ -13,7 +13,7 @@ interface SentenceProps {
 
 /**
  * The sentence, rendered token by token. Changed tokens get a background that
- * fades over ~600 ms; the fade is replayed by remounting via a
+ * fades over 400 ms; the fade is replayed by remounting via a
  * generation-scoped key, so fresh input interrupts it cleanly.
  */
 export function Sentence({ tokens, changed, generation, end, translation, lang }: SentenceProps) {

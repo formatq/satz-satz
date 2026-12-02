@@ -6,6 +6,7 @@ import {
   compose,
   DIAL,
   DIALS,
+  initialSelection,
   isDialDisabled,
   isToggleLocked,
   isValueAvailable,
@@ -17,6 +18,7 @@ import { decodeSelectionFromHash, encodeSelectionToHash } from './lib/url'
 
 const LANG_KEY = 'satz-satz-lang'
 const THEME_KEY = 'satz-satz-theme'
+const INITIAL_HASH = encodeSelectionToHash(initialSelection())
 
 type Theme = 'dark' | 'light'
 
@@ -82,14 +84,30 @@ const UI: Record<Lang, {
   },
 }
 
+function readStorage(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function writeStorage(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // Ignore storage errors in restricted browsing contexts.
+  }
+}
+
 function initialLang(): Lang {
-  const saved = localStorage.getItem(LANG_KEY)
+  const saved = readStorage(LANG_KEY)
   if (saved === 'ru' || saved === 'en') return saved
   return navigator.language.startsWith('ru') ? 'ru' : 'en'
 }
 
 function initialTheme(): Theme {
-  const saved = localStorage.getItem(THEME_KEY)
+  const saved = readStorage(THEME_KEY)
   if (saved === 'dark' || saved === 'light') return saved
   return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
 }
@@ -113,18 +131,22 @@ export default function App() {
 
   const chooseLang = (next: Lang) => {
     setLang(next)
-    localStorage.setItem(LANG_KEY, next)
+    writeStorage(LANG_KEY, next)
     setLangOpen(false)
   }
 
   const chooseTheme = (next: Theme) => {
     setTheme(next)
-    localStorage.setItem(THEME_KEY, next)
+    writeStorage(THEME_KEY, next)
   }
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
+
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
 
   const { toggles } = state.selection
   // Person and Subjekt are two ways to fill the same grammatical slot. The
@@ -161,8 +183,8 @@ export default function App() {
   const dialSlotsSignature = dialSlots.map(({ number, dial }) => `${number}:${dial}`).join(',')
 
   useEffect(() => {
-    if (state.generation > 0 || window.location.hash) {
-      const hash = encodeSelectionToHash(state.selection)
+    const hash = encodeSelectionToHash(state.selection)
+    if (state.generation > 0 || window.location.hash || hash !== INITIAL_HASH) {
       if (window.location.hash !== hash) {
         window.history.replaceState(null, '', hash)
       }
@@ -183,6 +205,20 @@ export default function App() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (event.key === 'Escape') {
+        if (aboutOpen) {
+          setAboutOpen(false)
+          event.preventDefault()
+        } else if (menuOpen) {
+          setMenuOpen(false)
+          event.preventDefault()
+        } else if (langOpen) {
+          setLangOpen(false)
+          event.preventDefault()
+        }
+        return
+      }
+      if (aboutOpen) return
       switch (event.key) {
         case 'ArrowLeft':
           dispatch({ type: 'move-active', direction: -1 })
@@ -201,10 +237,11 @@ export default function App() {
           dispatch({ type: 'randomize' })
           break
         default: {
-          const digit = Number(event.key)
-          const slot = dialSlots.find(({ number }) => number === digit)
-          if (slot) {
-            dispatch({ type: 'activate', dial: slot.dial })
+          if (event.key >= '1' && event.key <= '9') {
+            const slot = dialSlots.find(({ number }) => number === Number(event.key))
+            if (slot) {
+              dispatch({ type: 'activate', dial: slot.dial })
+            }
           }
           return
         }
@@ -213,7 +250,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [dialSlotsSignature])
+  }, [dialSlotsSignature, aboutOpen, menuOpen, langOpen])
 
   const variant = compose(state.selection)
   const visibleDialCount = dialSlots.length
@@ -280,6 +317,7 @@ export default function App() {
           type="button"
           className="settings-button menu-button"
           aria-label={ui.settingsAria}
+          aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
           <span />
@@ -353,7 +391,7 @@ export default function App() {
         <div className="about-layer" role="presentation">
           <div className="about-backdrop" onClick={() => setAboutOpen(false)} />
           <section className="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title">
-            <button type="button" className="about-close" aria-label={ui.closeAria} onClick={() => setAboutOpen(false)}>
+            <button type="button" className="about-close" aria-label={ui.closeAria} autoFocus onClick={() => setAboutOpen(false)}>
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
                 <path d="M1 1l12 12M13 1L1 13" />
               </svg>
@@ -372,6 +410,7 @@ export default function App() {
           type="button"
           className="settings-button"
           aria-label={ui.languageAria}
+          aria-expanded={langOpen}
           onClick={() => setLangOpen((open) => !open)}
         >
           DE → {lang.toUpperCase()}

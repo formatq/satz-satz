@@ -65,7 +65,7 @@ Turning a dimension off resets its value to the default. Values made unavailable
 ## Interaction and layout
 
 - Click a value to choose it. Wheel movement over a selector is accumulated in ~40 px steps.
-- `←` / `→` move the active visible selector cyclically; `↑` / `↓` step values without wrapping; `1`–`9` select the associated logical UI position when it is visible.
+- `←` / `→` move the active visible selector cyclically; `↑` / `↓` step values without wrapping; `1`–`9` select the associated logical UI position when it is visible; `Escape` closes an open menu, language picker, or About dialog.
 - `R` or the dice button randomises enabled visible selectors.
 - State syncs to `window.location.hash` and restores automatically on page load.
 - Every selector is 148 px wide. It displays a three-row sliding window by default; **show all** expands the complete list.
@@ -95,6 +95,7 @@ The internal grammar model retains separate noun and pronoun data sources for Su
 - Language and theme selections persist across reloads; English and Russian localise the surrounding interface and About content.
 - Keyboard, click, and wheel controls work with the stable 1–9 UI positions.
 - `R` and dice button roll random valid combinations among enabled dials.
+- Active dial indices and feature toggles persist in `window.location.hash` and restore on reload or hash change.
 - The responsive selector grid and sticky sentence do not let corner controls cover sentence text.
 - The app makes no network requests after it loads, builds successfully, and has passing unit tests.
 

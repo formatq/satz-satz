@@ -14,14 +14,14 @@ Working notes for maintainers. Read `SPEC-DE.md` for product behaviour; this doc
 
 - `src/de/grammar.ts` — morphology tables, declarative word-order frames, `compose(selection)`, `DIALS`, initial state, and availability predicates.
 - `src/lib/types.ts` — grammar and UI state types.
-- `src/lib/reducer.ts` — pure `spin`, `select`, `activate`, `move-active`, and `toggle` actions; history dedupe and cap.
+- `src/lib/reducer.ts` — pure `spin`, `select`, `activate`, `move-active`, `toggle`, `randomize`, and `set-selection` actions; `makeInitialState(overrideSelection)`; history dedupe, IDs, and cap.
 - `src/lib/diff.ts` — token-level LCS diff.
 - `src/lib/navigation.ts` — clamped stepping.
 - `src/lib/url.ts` — hash serialization, deserialization, deep linking, and URL state consistency.
 - `src/components/Sentence.tsx` — sentence tokens, diff animation, translation.
 - `src/components/Selector.tsx` — a fixed-width selector, wheel accumulator, three-row viewport, and expand button.
 - `src/components/HistoryFeed.tsx` — typed newest history entry.
-- `src/App.tsx` — UI slot mapping, keyboard handling, EN/RU interface copy, menu, language/theme persistence, and About dialog.
+- `src/App.tsx` — UI slot mapping, keyboard handling, randomizer trigger, URL hash sync, EN/RU interface copy, menu, language/theme persistence, and About dialog.
 - `src/index.css` — responsive layout and the dark/light CSS-variable themes.
 
 ## Grammar and UI slots
@@ -54,10 +54,13 @@ Russian and English are composed from fields in the same morphology tables. They
 
 - Selector wheel events use a native non-passive listener and a ref-based ~40 px accumulator. Do not step once per `wheel` event.
 - Value navigation is clamped, never cyclic. Only active-selector navigation wraps and skips hidden dimensions.
+- `R` or the header dice button dispatches `randomize`, sampling valid available values across enabled dials (retrying up to 10 times so consecutive rolls avoid repeating the same sentence).
+- State syncs to `window.location.hash` via `replaceState` once selection diverges from the initial state (or when a hash is already present), and `hashchange` dispatches `set-selection`. `decodeSelectionFromHash` clamps out-of-range indices and enforces the same toggle dependencies and availability snapping as the reducer.
+- `Escape` closes the About dialog, settings menu, or language picker; background dial shortcuts are suppressed while About is open.
 - The normal selector viewport is exactly three values; its start offset follows the selected index. The **show all** button is local component state.
 - Sentence animation is replayed by changing token keys with the reducer generation counter. Do not delay state while an animation runs.
 - Mouse clicks clear the browser focus ring; `:focus-visible` restores a deliberate focus indicator for keyboard Tab navigation.
-- History stores both translations, so changing language redraws all entries without recomposition.
+- History stores monotonic entry IDs and both translations; `HistoryFeed` only replays the typewriter animation for new entries, so changing language redraws immediately without recomposition or retyping.
 
 ## Language, theme, and About state
 
@@ -67,7 +70,7 @@ Russian and English are composed from fields in the same morphology tables. They
 - `satz-satz-theme` stores `dark` or `light`; otherwise `prefers-color-scheme` supplies the default.
 - The `UI` dictionary contains every surrounding English/Russian string, including About, selector expansion labels, and accessibility labels. Add new user-facing chrome to both locales.
 
-The language picker changes translations and UI copy. The theme effect writes `data-theme` on the root element; all visual colours should use the CSS variables in `index.css` so both themes remain coherent.
+The language picker changes translations, `document.documentElement.lang`, and UI copy. The theme effect writes `data-theme` on the root element; all visual colours should use the CSS variables in `index.css` so both themes remain coherent.
 
 ## Responsive layout
 
@@ -84,7 +87,7 @@ npm test
 npm run build
 ```
 
-For visual verification, test a wide desktop viewport, a 700 px three-column viewport, and a 393 px two-column viewport. Check both languages and themes, the About dialog, feature toggles, keyboard navigation, unavailable tense values with a modal, and a long sentence under the fixed mobile controls.
+For visual verification, test a wide desktop viewport, a 700 px three-column viewport, and a 393 px two-column viewport. Check both languages and themes, the About dialog, feature toggles, keyboard navigation, the randomizer (`R` / dice button), URL hash deep-linking and reload, unavailable tense values with a modal, and a long sentence under the fixed mobile controls.
 
 ## Deployment
 

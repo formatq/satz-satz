@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-02
+
+### Changed
+
+- Updated `IMPLEMENTATION-NOTES.md` and `SPEC-DE.md` to document URL hash sync, randomizer behaviour, `Escape` key handling, and history animation rules.
+- Replaced remaining hardcoded CSS colours in `src/index.css` with theme variables (`--accent-ring`, `--toggle-knob-on`), refreshed stale comments, and cleaned up `vite.config.ts` test globs.
+
+### Fixed
+
+- Synced `window.location.hash` immediately when toggling dimensions (`Tense`, `Voice`, `Sentence type`) from a clean load.
+- Assigned monotonic IDs to history entries (`HistoryEntry.id`) so list keys stay unique after hitting the 50-entry cap, and prevented UI language switches from replaying the typewriter animation.
+- Added `Escape` dismissal for the About dialog, settings menu, and language picker; blocked background keyboard shortcuts while the About dialog is open; added `aria-expanded` attributes, `document.documentElement.lang` synchronization, guarded `localStorage` access, and restored mobile pinch-to-zoom.
+- Added a unit test covering monotonic history IDs and the 50-entry cap (107 total).
+
 ## [1.6.0] - 2026-11-04
 
 ### Changed
@@ -87,7 +101,8 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Replaced the original four-dial, pregenerated-variant prototype with runtime sentence composition and progressive feature disclosure.
 - Redesigned the interface around fixed-width selector blocks, stable 1–8 UI positions, and beginner-friendly English/Russian chrome.
 
-[Unreleased]: https://github.com/formatq/satz-satz/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/formatq/satz-satz/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/formatq/satz-satz/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/formatq/satz-satz/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/formatq/satz-satz/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/formatq/satz-satz/compare/v1.3.0...v1.4.0

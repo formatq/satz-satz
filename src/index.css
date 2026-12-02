@@ -9,6 +9,7 @@
   --rule: #2e281f;
   --accent: #e09650;
   --accent-wash: rgba(224, 150, 80, 0.14);
+  --accent-ring: rgba(224, 150, 80, 0.25);
   --option: #b8ad9c;
   --option-unavailable: #5e5445;
   --control-border: #362f25;
@@ -17,6 +18,7 @@
   --menu-text: #ded6c8;
   --toggle-off: #332d23;
   --toggle-knob: #9e9381;
+  --toggle-knob-on: #ffffff;
   --scrollbar: #3c3427;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color: var(--fg);
@@ -37,6 +39,7 @@
   --rule: #ded6c9;
   --accent: #b8621e;
   --accent-wash: rgba(184, 98, 30, 0.12);
+  --accent-ring: rgba(184, 98, 30, 0.25);
   --option: #53483b;
   --option-unavailable: #9f9382;
   --control-border: #ded6c9;
@@ -294,7 +297,7 @@ kbd.selector-key {
   background: var(--accent-wash);
   color: var(--fg);
   font-weight: 500;
-  box-shadow: inset 0 0 0 1px rgba(224, 150, 80, 0.25);
+  box-shadow: inset 0 0 0 1px var(--accent-ring);
 }
 
 .option-unavailable {
@@ -556,7 +559,7 @@ kbd.selector-key {
 
 .menu-toggle input:checked + .toggle-track span {
   transform: translateX(14px);
-  background: #ffffff;
+  background: var(--toggle-knob-on);
 }
 
 .menu-toggle input:focus-visible + .toggle-track {

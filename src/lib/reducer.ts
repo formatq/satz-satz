@@ -4,6 +4,7 @@ import { stepClamped } from './navigation'
 import type { Selection, SentenceVariant, Toggles } from './types'
 
 export interface HistoryEntry {
+  id: number
   de: string
   ru: string
   en: string
@@ -42,7 +43,7 @@ export function makeInitialState(overrideSelection?: Selection): AppState {
     active: 0,
     generation: 0,
     changed: diffTokens(null, variant.de),
-    history: [{ de: sentenceText(variant), ru: variant.ru, en: variant.en }],
+    history: [{ id: 0, de: sentenceText(variant), ru: variant.ru, en: variant.en }],
   }
 }
 
@@ -56,14 +57,15 @@ function withSelection(state: AppState, selection: Selection, active: number): A
   const next = compose(selection)
   const de = sentenceText(next)
   if (de === sentenceText(prev)) return { ...state, selection, active }
-  const entry = { de, ru: next.ru, en: next.en }
+  const generation = state.generation + 1
+  const entry = { id: generation, de, ru: next.ru, en: next.en }
   const history =
     state.history[0]?.de === de ? state.history : [entry, ...state.history].slice(0, HISTORY_CAP)
   return {
     ...state,
     selection,
     active,
-    generation: state.generation + 1,
+    generation,
     changed: diffTokens(prev.de, next.de),
     history,
   }
@@ -129,7 +131,7 @@ export function reduce(state: AppState, action: Action): AppState {
         nextToggles.dativePronoun = false
       }
       if (!nextToggles.dativePronoun) indices[DIAL.datPronoun] = 0
-      // A value made unavailable (separable verb after "trennbar" goes off)
+      // A value made unavailable (e.g. Perfekt/Futur I when a modal turns on)
       // snaps to the first available one.
       for (let dial = 0; dial < DIALS.length; dial++) {
         if (!isValueAvailable(dial, indices[dial], nextToggles)) {

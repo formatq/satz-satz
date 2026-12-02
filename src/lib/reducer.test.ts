@@ -52,6 +52,18 @@ describe('reducer', () => {
     expect(state.history[0].de).toBe(state.history[2].de)
   })
 
+  it('assigns strictly increasing history IDs and caps history at 50 entries', () => {
+    let state = makeInitialState()
+    for (let step = 0; step < 55; step++) {
+      state = reduce(state, { type: 'select', dial: DIAL.subject, index: (step % 3) + 1 })
+    }
+    expect(state.history).toHaveLength(50)
+    const ids = state.history.map((entry) => entry.id)
+    expect(new Set(ids).size).toBe(50)
+    expect(ids[0]).toBe(55)
+    expect(ids[49]).toBe(6)
+  })
+
   it('toggling a feature that changes the sentence pushes history with highlights', () => {
     const state = run({ type: 'toggle', key: 'objectPronoun' })
     expect(state.history[0].de).toBe('Der Mann öffnet ihn.')
