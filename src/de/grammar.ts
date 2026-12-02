@@ -324,11 +324,20 @@ const RECIPIENTS: Recipient[] = [
 
 export const TENSES = ['Präsens', 'Präteritum', 'Perfekt', 'Futur I'] as const
 export const VOICES = ['Aktiv', 'Passiv'] as const
-export const SATZARTEN = ['Hauptsatz', 'Frage', 'Nebensatz'] as const
+
+// Keep the first three indices stable for existing shared links.
+const SATZARTEN = [
+  { de: 'Hauptsatz', frame: 'Hauptsatz' },
+  { de: 'Frage', frame: 'Frage' },
+  { de: 'weil', frame: 'Nebensatz', en: 'because', ru: 'потому что' },
+  { de: 'dass', frame: 'Nebensatz', en: 'that', ru: 'что' },
+  { de: 'wenn', frame: 'Nebensatz', en: 'if', ru: 'если' },
+  { de: 'obwohl', frame: 'Nebensatz', en: 'although', ru: 'хотя' },
+] as const
 
 type Tense = (typeof TENSES)[number]
 type Voice = (typeof VOICES)[number]
-type Satzart = (typeof SATZARTEN)[number]
+type Satzart = (typeof SATZARTEN)[number]['frame']
 
 // ---------------------------------------------------------------------------
 // Dial configuration (consumed by the UI and the reducer)
@@ -351,7 +360,7 @@ export const DIALS: DialSpec[] = [
   { id: 'adjective', label: 'Adjektiv', values: ADJECTIVES.map((a) => a.de) },
   { id: 'tense', label: 'Zeitform', values: [...TENSES] },
   { id: 'voice', label: 'Genus Verbi', values: [...VOICES] },
-  { id: 'satzart', label: 'Satzart', values: [...SATZARTEN] },
+  { id: 'satzart', label: 'Satzart', values: SATZARTEN.map((s) => s.de) },
   { id: 'recipient', label: 'Dativobjekt', values: RECIPIENTS.map((r) => r.de) },
   { id: 'accPronoun', label: 'Pronomen (Akkusativ)', values: ACC_PRONOUNS.map((p) => p.acc) },
   { id: 'datPronoun', label: 'Pronomen (Dativ)', values: DAT_PRONOUNS.map((p) => p.de) },
@@ -607,10 +616,6 @@ const finPraesensFused: Slot = (c) => [
 const finPraeteritumFused: Slot = (c) => [
   [(c.verb.sep ?? '') + c.verb.praeteritum[c.subject.person], 'verb'],
 ]
-const weil: Slot = () => [
-  ['…,', 'other'],
-  ['weil', 'other'],
-]
 const prefix: Slot = (c) => (c.verb.sep ? [[c.verb.sep, 'prefix']] : [])
 const partizip2: Slot = (c) => [[c.verb.partizip2, 'verb']]
 const infinitiv: Slot = (c) => [[c.verb.lemma, 'verb']]
@@ -647,16 +652,16 @@ const FRAMES: Record<`${Satzart}|${Tense}|${Voice}`, Slot[]> = {
   'Frage|Präteritum|Passiv': [wurdeSg, objAsSubject, vonPhrase, partizip2],
   'Frage|Perfekt|Passiv': [istSg, objAsSubject, vonPhrase, partizip2, worden],
   'Frage|Futur I|Passiv': [wirdSg, objAsSubject, vonPhrase, partizip2, werdenInf],
-  // Nebensatz (weil): the finite verb moves to last position; separable
+  // Nebensatz: the finite verb moves to last position; separable
   // verbs fuse back together.
-  'Nebensatz|Präsens|Aktiv': [weil, subjPhrase, objPhrase, finPraesensFused],
-  'Nebensatz|Präteritum|Aktiv': [weil, subjPhrase, objPhrase, finPraeteritumFused],
-  'Nebensatz|Perfekt|Aktiv': [weil, subjPhrase, objPhrase, partizip2, auxHaben],
-  'Nebensatz|Futur I|Aktiv': [weil, subjPhrase, objPhrase, infinitiv, auxWerden],
-  'Nebensatz|Präsens|Passiv': [weil, objAsSubject, vonPhrase, partizip2, wirdSg],
-  'Nebensatz|Präteritum|Passiv': [weil, objAsSubject, vonPhrase, partizip2, wurdeSg],
-  'Nebensatz|Perfekt|Passiv': [weil, objAsSubject, vonPhrase, partizip2, worden, istSg],
-  'Nebensatz|Futur I|Passiv': [weil, objAsSubject, vonPhrase, partizip2, werdenInf, wirdSg],
+  'Nebensatz|Präsens|Aktiv': [subjPhrase, objPhrase, finPraesensFused],
+  'Nebensatz|Präteritum|Aktiv': [subjPhrase, objPhrase, finPraeteritumFused],
+  'Nebensatz|Perfekt|Aktiv': [subjPhrase, objPhrase, partizip2, auxHaben],
+  'Nebensatz|Futur I|Aktiv': [subjPhrase, objPhrase, infinitiv, auxWerden],
+  'Nebensatz|Präsens|Passiv': [objAsSubject, vonPhrase, partizip2, wirdSg],
+  'Nebensatz|Präteritum|Passiv': [objAsSubject, vonPhrase, partizip2, wurdeSg],
+  'Nebensatz|Perfekt|Passiv': [objAsSubject, vonPhrase, partizip2, worden, istSg],
+  'Nebensatz|Futur I|Passiv': [objAsSubject, vonPhrase, partizip2, werdenInf, wirdSg],
 }
 
 // With a modal the finite slot holds the modal and the main verb becomes a
@@ -669,14 +674,14 @@ const MODAL_FRAMES: Record<`${Satzart}|${ModalTense}|${Voice}`, Slot[]> = {
   'Hauptsatz|Präteritum|Aktiv': [subjPhrase, modalPraeteritum, objPhrase, infinitiv],
   'Frage|Präsens|Aktiv': [modalPraesens, subjPhrase, objPhrase, infinitiv],
   'Frage|Präteritum|Aktiv': [modalPraeteritum, subjPhrase, objPhrase, infinitiv],
-  'Nebensatz|Präsens|Aktiv': [weil, subjPhrase, objPhrase, infinitiv, modalPraesens],
-  'Nebensatz|Präteritum|Aktiv': [weil, subjPhrase, objPhrase, infinitiv, modalPraeteritum],
+  'Nebensatz|Präsens|Aktiv': [subjPhrase, objPhrase, infinitiv, modalPraesens],
+  'Nebensatz|Präteritum|Aktiv': [subjPhrase, objPhrase, infinitiv, modalPraeteritum],
   'Hauptsatz|Präsens|Passiv': [objAsSubject, modalPraesensSg, vonPhrase, partizip2, werdenInf],
   'Hauptsatz|Präteritum|Passiv': [objAsSubject, modalPraeteritumSg, vonPhrase, partizip2, werdenInf],
   'Frage|Präsens|Passiv': [modalPraesensSg, objAsSubject, vonPhrase, partizip2, werdenInf],
   'Frage|Präteritum|Passiv': [modalPraeteritumSg, objAsSubject, vonPhrase, partizip2, werdenInf],
-  'Nebensatz|Präsens|Passiv': [weil, objAsSubject, vonPhrase, partizip2, werdenInf, modalPraesensSg],
-  'Nebensatz|Präteritum|Passiv': [weil, objAsSubject, vonPhrase, partizip2, werdenInf, modalPraeteritumSg],
+  'Nebensatz|Präsens|Passiv': [objAsSubject, vonPhrase, partizip2, werdenInf, modalPraesensSg],
+  'Nebensatz|Präteritum|Passiv': [objAsSubject, vonPhrase, partizip2, werdenInf, modalPraeteritumSg],
 }
 
 // ---------------------------------------------------------------------------
@@ -752,18 +757,6 @@ function russianBody(c: Ctx, tense: Tense, voice: Voice): string {
       return `${objSubj} ${ne}${was} ${part} ${agent}`
     case 'Futur I':
       return `${objSubj} ${ne}${willBe} ${part} ${agent}`
-  }
-}
-
-function composeRussian(c: Ctx, tense: Tense, voice: Voice, satzart: Satzart): string {
-  const body = russianBody(c, tense, voice)
-  switch (satzart) {
-    case 'Hauptsatz':
-      return `${capitalize(body)}.`
-    case 'Frage':
-      return `${capitalize(body)}?`
-    case 'Nebensatz':
-      return `…, потому что ${body}.`
   }
 }
 
@@ -878,19 +871,6 @@ function enPassive(c: Ctx, tense: Tense, question: boolean): string {
   }
 }
 
-function composeEnglish(c: Ctx, tense: Tense, voice: Voice, satzart: Satzart): string {
-  const clause = (question: boolean) =>
-    voice === 'Aktiv' ? enActive(c, tense, question) : enPassive(c, tense, question)
-  switch (satzart) {
-    case 'Hauptsatz':
-      return `${capitalize(clause(false))}.`
-    case 'Frage':
-      return `${capitalize(clause(true))}?`
-    case 'Nebensatz':
-      return `…, because ${clause(false)}.`
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Assembly
 
@@ -922,19 +902,32 @@ export function compose(sel: Selection): SentenceVariant {
   // Disabled dimensions pin to their first value even if the index is stale.
   const tense = TENSES[toggles.tenses ? sel.indices[DIAL.tense] : 0]
   const voice = VOICES[toggles.voice ? sel.indices[DIAL.voice] : 0]
-  const satzart = SATZARTEN[toggles.satzart ? sel.indices[DIAL.satzart] : 0]
+  const clause = SATZARTEN[toggles.satzart ? sel.indices[DIAL.satzart] : 0]
+  const satzart = clause.frame
   // Modal frames only exist for Präsens/Präteritum; the reducer keeps the
   // tense in range, this clamp is just a safety net for stale selections.
   const frame = ctx.modal
     ? MODAL_FRAMES[`${satzart}|${tense === 'Präsens' || tense === 'Präteritum' ? tense : 'Präsens'}|${voice}`]
     : FRAMES[`${satzart}|${tense}|${voice}`]
   const tokens = frame.flatMap((slot) => slot(ctx))
-  // Capitalize the first word; the Nebensatz opener "…," has no letter to raise.
+  const question = satzart === 'Frage'
+  const en = voice === 'Aktiv' ? enActive(ctx, tense, question) : enPassive(ctx, tense, question)
+  const ru = russianBody(ctx, tense, voice)
+  if (clause.frame === 'Nebensatz') {
+    return {
+      de: [['…,', 'other'], [clause.de, 'other'], ...tokens],
+      end: '.',
+      ru: `…, ${clause.ru} ${ru}.`,
+      en: `…, ${clause.en} ${en}.`,
+    }
+  }
+
+  const end = question ? '?' : '.'
   tokens[0] = [capitalize(tokens[0][0]), tokens[0][1]]
   return {
     de: tokens,
-    end: satzart === 'Frage' ? '?' : '.',
-    ru: composeRussian(ctx, tense, voice, satzart),
-    en: composeEnglish(ctx, tense, voice, satzart),
+    end,
+    ru: `${capitalize(ru)}${end}`,
+    en: `${capitalize(en)}${end}`,
   }
 }

@@ -6,7 +6,7 @@
 
 satz-satz is a grammar trainer for English- and Russian-speaking beginners of German. It makes grammatical dependency visible: selecting a different value recomposes one complete German sentence and briefly highlights the words that changed.
 
-The app favours experimentation over rule memorisation. A learner can see articles agree with nouns, separable prefixes split and rejoin, the passive object become the subject, and verb position change in a `weil` clause.
+The app favours experimentation over rule memorisation. A learner can see articles agree with nouns, separable prefixes split and rejoin, the passive object become the subject, and the finite verb move to the end of a subordinate clause.
 
 The first screen deliberately contains only Subject, Verb, and Object. The rest of the grammar is disclosed one concept at a time through the hamburger menu.
 
@@ -22,7 +22,7 @@ The UI has nine stable numbered positions. A hidden optional position retains it
 6. **Adjective** — `alt`, `neu`, `kaputt`.
 7. **Tense** — Präsens, Präteritum, Perfekt, Futur I.
 8. **Voice** — Aktiv and Vorgangspassiv.
-9. **Sentence type** — Hauptsatz, Frage, Nebensatz.
+9. **Sentence type** — Hauptsatz, Frage, or a subordinate clause starting with `weil`, `dass`, `wenn`, or `obwohl`.
 
 All enabled combinations compose to a valid sentence. Modal verbs restrict tense to Präsens and Präteritum, intentionally avoiding double infinitives such as `hat aufmachen können`.
 
@@ -38,7 +38,8 @@ Each of the three noun phrases — Subject, Accusative, Dative — has a **der/e
 | Voice → Passiv | **Eine Tür wird vom Mann aufgemacht.** |
 | Subject → die Kinder in Passiv | Eine Tür wird **von den Kindern** aufgemacht. |
 | Tense → Perfekt in Passiv | Eine Tür **ist** von den Kindern aufgemacht **worden**. |
-| Sentence type → Nebensatz | …, weil die Kinder eine Tür **aufmachen**. |
+| Sentence type → weil | …, weil die Kinder eine Tür **aufmachen**. |
+| Sentence type → obwohl with müssen | …, obwohl der Mann die Tür **aufmachen muss**. |
 | Negation with an indefinite object | Der Mann öffnet **keine** Tür. |
 | Modal verb → müssen | Der Mann **muss** eine Tür **öffnen**. |
 | Dative object → dem Kind | Der Mann öffnet **dem Kind** eine Tür. |

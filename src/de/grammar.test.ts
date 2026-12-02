@@ -9,7 +9,7 @@ import { activePreset, compose, DIAL, dialHints, DIALS, initialSelection, isDial
 // adjective: 0 alt · 1 neu · 2 kaputt
 // tense:   0 Präsens · 1 Präteritum · 2 Perfekt · 3 Futur I
 // voice:   0 Aktiv · 1 Passiv
-// satzart: 0 Hauptsatz · 1 Frage · 2 Nebensatz
+// satzart: 0 Hauptsatz · 1 Frage · 2 weil · 3 dass · 4 wenn · 5 obwohl
 // person:  0 ich · 1 du · 2 er · 3 sie (she) · 4 es · 5 wir · 6 ihr · 7 sie (they) · 8 Sie (formal)
 // modal:   0 können · 1 müssen · 2 wollen
 // recipient: 0 der Frau · 1 dem Kind · 2 dem Mann · 3 den Kindern
@@ -564,6 +564,22 @@ describe('Satzart', () => {
   it('orders the Passiv verb cluster correctly in the Nebensatz', () => {
     expect(de({ ...on, satzart: 2, voice: 1, tense: 2, verb: 2 })).toBe('…, weil die Tür vom Mann aufgemacht worden ist.')
     expect(de({ ...on, satzart: 2, voice: 1, tense: 3 })).toBe('…, weil die Tür vom Mann geöffnet werden wird.')
+  })
+
+  it.each([
+    [2, 'weil', 'because', 'потому что'],
+    [3, 'dass', 'that', 'что'],
+    [4, 'wenn', 'if', 'если'],
+    [5, 'obwohl', 'although', 'хотя'],
+  ] as const)('uses choice %i for %s and its translations', (satzart, german, english, russian) => {
+    const setup = { satzart, verb: 2 }
+    const withModal = { ...setup, modal: 1, toggles: { modal: true } }
+
+    expect(DIALS[DIAL.satzart].values[satzart]).toBe(german)
+    expect(de(setup)).toBe(`…, ${german} der Mann die Tür aufmacht.`)
+    expect(de(withModal)).toBe(`…, ${german} der Mann die Tür aufmachen muss.`)
+    expect(en(withModal)).toBe(`…, ${english} the man has to open the door.`)
+    expect(ru(withModal)).toBe(`…, ${russian} мужчина должен открыть дверь.`)
   })
 
   it('pins to Hauptsatz while the toggle is off', () => {

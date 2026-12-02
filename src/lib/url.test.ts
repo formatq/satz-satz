@@ -54,6 +54,21 @@ describe('url state', () => {
     }
   })
 
+  it.each([
+    [0, 'Der Mann öffnet die Tür.'],
+    [1, 'Öffnet der Mann die Tür?'],
+    [2, '…, weil der Mann die Tür öffnet.'],
+    [3, '…, dass der Mann die Tür öffnet.'],
+    [4, '…, wenn der Mann die Tür öffnet.'],
+    [5, '…, obwohl der Mann die Tür öffnet.'],
+  ] as const)('preserves sentence type %i when opening and sharing a link', (index, expected) => {
+    const hash = `#d=0.0.0.0.0.0.0.0.${index}.0.0.0&t=satzart`
+    const decoded = decodeSelectionFromHash(hash)!
+    const variant = compose(decoded)
+    expect(variant.de.map(([word]) => word).join(' ') + variant.end).toBe(expected)
+    expect(encodeSelectionToHash(decoded)).toBe(hash)
+  })
+
   it('snaps unavailable tense values when modal is enabled', () => {
     const sel = initialSelection()
     sel.toggles.modal = true

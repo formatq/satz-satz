@@ -18,7 +18,7 @@ There are nine stable UI positions and keyboard shortcuts:
 6. **Adjective** — `alt`, `neu`, `kaputt`.
 7. **Tense** — Präsens, Präteritum, Perfekt, Futur I.
 8. **Voice** — Aktiv or Vorgangspassiv.
-9. **Sentence type** — statement, question, or `weil` subordinate clause.
+9. **Sentence type** — statement, question, or subordinate clause with `weil`, `dass`, `wenn`, or `obwohl`.
 
 The selected values always form a grammatical sentence. With a modal verb, Perfekt and Futur I are unavailable on purpose: the app stops before double-infinitive constructions.
 
