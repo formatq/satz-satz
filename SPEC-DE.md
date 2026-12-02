@@ -59,7 +59,7 @@ All configuration is in the top-left hamburger menu.
 - **Negation** uses `nicht` after the object or agent phrase, but uses `kein-` for an indefinite object.
 - **Accusative as pronoun** swaps the Accusative column to personal pronouns, locks Adjective, and hides the accusative article switch. In Passiv, the pronoun takes its nominative form and drives verb agreement, as in `mich → ich werde` and `uns → wir werden`.
 - **Dative as pronoun** swaps the Dative column to personal pronouns and hides the dative article switch. The entry is locked until Dative object is on and resets together with it. A pronoun precedes a noun phrase, and the accusative pronoun precedes the dative one (`öffnet sie mir`).
-- **Appearance** switches between light and dark themes.
+- **Appearance** switches between light and dark themes and offers optional case and verb colours. The key below the translation labels the nominative, accusative, dative, and verb marks in the selected interface language. In Passiv, the promoted object is marked nominative.
 - **About** explains the trainer in the selected interface language and displays the current app version.
 - **Changelog** shows user-facing release notes per version in the selected interface language, opened from the menu or from About.
 
@@ -84,6 +84,8 @@ Both translations are composed from the same morphology tables as the German sen
 
 The menu theme choice persists as `satz-satz-theme`. Before a choice is saved, the app uses the operating system colour preference.
 
+Case and verb colours are off by default. The preference persists as `satz-satz-grammar-colours` independently of grammar presets and shared sentence links.
+
 ## Engine
 
 There is no pregenerated variant data. `src/de/grammar.ts` composes sentences from small morphology tables and declarative word-order frames. It returns role-tagged German tokens plus Russian and English translations. `useReducer` manages value indices, feature toggles, active selector, diff generation, and history.
@@ -106,6 +108,5 @@ The internal grammar model retains separate noun and pronoun data sources for Su
 
 - Audio via Web Speech API.
 - Quiz mode and spaced repetition.
-- Persistent role colouring.
 - PWA support.
 - More sentence templates and vocabulary.

@@ -88,6 +88,30 @@ describe('German composition', () => {
     expect(ru({})).toBe('Мужчина открывает дверь.')
   })
 
+  it('tags every word of each noun phrase with its case in both voices', () => {
+    const setup = { recipient: 0, adjective: 0, object: 1, toggles: { adjective: true } }
+    const cases = (setup: Setup) => compose(make(setup)).de.map(([text, , grammaticalCase]) => [text, grammaticalCase])
+    expect(cases(setup)).toEqual([
+      ['Der', 'nom'], ['Mann', 'nom'], ['öffnet', undefined],
+      ['der', 'dat'], ['Frau', 'dat'], ['den', 'acc'], ['alten', 'acc'], ['Schrank', 'acc'],
+    ])
+    expect(cases({ ...setup, voice: 1 })).toEqual([
+      ['Der', 'nom'], ['alte', 'nom'], ['Schrank', 'nom'], ['wird', undefined],
+      ['der', 'dat'], ['Frau', 'dat'], ['vom', 'dat'], ['Mann', 'dat'], ['geöffnet', undefined],
+    ])
+  })
+
+  it('tags pronouns by their case in the sentence, including after a standalone von', () => {
+    const setup = { person: 1, accPronoun: 3, datPronoun: 6, toggles: { person: true } }
+    expect(compose(make(setup)).de).toEqual([
+      ['Du', 'subj', 'nom'], ['öffnest', 'verb'], ['mich', 'obj', 'acc'], ['ihnen', 'obj', 'dat'],
+    ])
+    expect(compose(make({ ...setup, voice: 1 })).de).toEqual([
+      ['Ich', 'obj', 'nom'], ['werde', 'aux'], ['ihnen', 'obj', 'dat'],
+      ['von', 'art'], ['dir', 'subj', 'dat'], ['geöffnet', 'verb'],
+    ])
+  })
+
   it('splits separable verbs in Präsens and fuses them in Perfekt', () => {
     expect(de({ verb: 2 })).toBe('Der Mann macht die Tür auf.')
     expect(de({ verb: 2, tense: 2 })).toBe('Der Mann hat die Tür aufgemacht.')

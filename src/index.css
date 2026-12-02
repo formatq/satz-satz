@@ -10,6 +10,10 @@
   --accent: #e09650;
   --accent-wash: rgba(224, 150, 80, 0.14);
   --accent-ring: rgba(224, 150, 80, 0.25);
+  --grammar-nom: #9dc5ff;
+  --grammar-acc: #ffc386;
+  --grammar-dat: #81d8bb;
+  --grammar-verb: #e4aff2;
   --option: #b8ad9c;
   --option-unavailable: #5e5445;
   --control-border: #362f25;
@@ -40,6 +44,10 @@
   --accent: #b8621e;
   --accent-wash: rgba(184, 98, 30, 0.12);
   --accent-ring: rgba(184, 98, 30, 0.25);
+  --grammar-nom: #24599e;
+  --grammar-acc: #895017;
+  --grammar-dat: #146855;
+  --grammar-verb: #823a92;
   --option: #53483b;
   --option-unavailable: #9f9382;
   --control-border: #ded6c9;
@@ -126,14 +134,52 @@ button:focus-visible {
   animation: fade-highlight 400ms var(--ease) forwards;
 }
 
+.grammar-mark {
+  color: var(--grammar-colour);
+  text-decoration: underline var(--grammar-line);
+  text-underline-offset: 0.18em;
+}
+
+.grammar-nom {
+  --grammar-colour: var(--grammar-nom);
+  --grammar-line: solid;
+}
+
+.grammar-acc {
+  --grammar-colour: var(--grammar-acc);
+  --grammar-line: dashed;
+}
+
+.grammar-dat {
+  --grammar-colour: var(--grammar-dat);
+  --grammar-line: dotted;
+}
+
+.grammar-verb {
+  --grammar-colour: var(--grammar-verb);
+  --grammar-line: double;
+}
+
+.grammar-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
 @keyframes fade-highlight {
   from {
     background: var(--accent-wash);
-    color: var(--accent);
+    color: var(--grammar-colour, var(--accent));
   }
   to {
     background: transparent;
-    color: inherit;
+    color: var(--grammar-colour, inherit);
   }
 }
 

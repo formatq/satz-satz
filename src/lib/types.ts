@@ -1,6 +1,8 @@
 export type TokenRole = 'subj' | 'verb' | 'prefix' | 'aux' | 'art' | 'adj' | 'obj' | 'other'
 
-export type Token = [text: string, role: TokenRole]
+export type GrammaticalCase = 'nom' | 'acc' | 'dat'
+
+export type Token = [text: string, role: TokenRole, grammaticalCase?: GrammaticalCase]
 
 /** Translation language for the line under the sentence and the history feed. */
 export type Lang = 'ru' | 'en'

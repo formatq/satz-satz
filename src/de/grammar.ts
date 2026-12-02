@@ -3,7 +3,7 @@
 // space into the thousands; the same hand-encoded tables now compose the
 // sentence on the fly (still synchronous, still zero network requests).
 
-import type { Lang, PresetChoice, PresetId, Selection, SentenceVariant, Toggles, Token } from '../lib/types'
+import type { GrammaticalCase, Lang, PresetChoice, PresetId, Selection, SentenceVariant, Toggles, Token } from '../lib/types'
 
 // ---------------------------------------------------------------------------
 // Tables
@@ -554,11 +554,12 @@ function nichtTokens(c: Ctx): Token[] {
   return c.neg && !usesKein(c) ? [['nicht', 'other']] : []
 }
 
-// A multi-word noun phrase: last word is the noun/pronoun, everything before
-// it (articles, fused prepositions, "von") gets the `art` role.
-function nounPhrase(phrase: string, nounRole: Token[1]): Token[] {
+// A standalone "von" precedes the dative phrase. Fused "vom" contains its article.
+function nounPhrase(phrase: string, nounRole: Token[1], grammaticalCase: GrammaticalCase): Token[] {
   const words = phrase.split(' ')
-  return words.map((word, i) => [word, i === words.length - 1 ? nounRole : 'art'])
+  return words.map((word, i) => word === 'von'
+    ? [word, 'art']
+    : [word, i === words.length - 1 ? nounRole : 'art', grammaticalCase])
 }
 
 // Adjective ending in the noun phrase we reach (nominative/accusative,
@@ -573,25 +574,26 @@ function adjectiveEnding(gender: 'm' | 'f' | 'n', kase: 'nom' | 'acc', indef: bo
 
 function objectTokens(c: Ctx, kase: 'nom' | 'acc'): Token[] {
   const o = c.object
-  if (c.accPron) return [[kase === 'nom' ? c.accPron.de : c.accPron.acc.de, 'obj']]
+  if (c.accPron) return [[kase === 'nom' ? c.accPron.de : c.accPron.acc.de, 'obj', kase]]
   let article = c.indef
     ? kase === 'nom' ? o.einNom : o.einAcc
     : kase === 'nom' ? o.artNom : o.artAcc
   // kein- declines exactly like ein-: eine → keine, einen → keinen.
   if (usesKein(c)) article = `k${article}`
-  const tokens: Token[] = [[article, 'art']]
+  const tokens: Token[] = [[article, 'art', kase]]
   if (c.adjective) {
-    tokens.push([c.adjective.de + adjectiveEnding(o.gender, kase, c.indef), 'adj'])
+    tokens.push([c.adjective.de + adjectiveEnding(o.gender, kase, c.indef), 'adj', kase])
   }
-  tokens.push([o.noun, 'obj'])
+  tokens.push([o.noun, 'obj', kase])
   return tokens
 }
 
 type Slot = (c: Ctx) => Token[]
 
-const subjPhrase: Slot = (c) => nounPhrase(c.subjIndef ? c.subject.ein ?? c.subject.de : c.subject.de, 'subj')
+const subjPhrase: Slot = (c) =>
+  nounPhrase(c.subjIndef ? c.subject.ein ?? c.subject.de : c.subject.de, 'subj', 'nom')
 const recipientTokens = (c: Ctx): Token[] =>
-  c.recipient ? nounPhrase(c.recIndef ? c.recipient.ein : c.recipient.de, 'obj') : []
+  c.recipient ? nounPhrase(c.recIndef ? c.recipient.ein : c.recipient.de, 'obj', 'dat') : []
 // `nicht` negates the predicate, so in every frame it lands right after the
 // object (Aktiv) / the agent (Passiv), just before the final verb cluster.
 // Mittelfeld order: the dative precedes an accusative noun (öffnet der Frau
@@ -606,7 +608,7 @@ const objAsSubject: Slot = (c) => objectTokens(c, 'nom')
 // Die Tür wird der Frau vom Mann geöffnet.
 const vonPhrase: Slot = (c) => [
   ...recipientTokens(c),
-  ...nounPhrase(c.subjIndef ? c.subject.vonEin ?? c.subject.von : c.subject.von, 'subj'),
+  ...nounPhrase(c.subjIndef ? c.subject.vonEin ?? c.subject.von : c.subject.von, 'subj', 'dat'),
   ...nichtTokens(c),
 ]
 const finPraesens: Slot = (c) => [[c.verb.praesens[c.subject.person], 'verb']]
@@ -934,7 +936,7 @@ export function compose(sel: Selection): SentenceVariant {
   }
 
   const end = question ? '?' : '.'
-  tokens[0] = [capitalize(tokens[0][0]), tokens[0][1]]
+  tokens[0][0] = capitalize(tokens[0][0])
   return {
     de: tokens,
     end,

@@ -18,11 +18,12 @@ import {
 } from './de/grammar'
 import { CHANGELOG } from './lib/changelog'
 import { makeInitialState, reduce, type AppState } from './lib/reducer'
-import type { Lang, PresetChoice, Toggles } from './lib/types'
+import type { GrammaticalCase, Lang, PresetChoice, Toggles } from './lib/types'
 import { decodeSelectionFromHash, encodeSelectionToHash } from './lib/url'
 
 const LANG_KEY = 'satz-satz-lang'
 const THEME_KEY = 'satz-satz-theme'
+const GRAMMAR_COLOURS_KEY = 'satz-satz-grammar-colours'
 const INITIAL_HASH = encodeSelectionToHash(initialSelection())
 
 type Theme = 'dark' | 'light'
@@ -45,6 +46,8 @@ const UI: Record<Lang, {
   dimensions: string
   options: string
   appearance: string
+  grammarColours: string
+  grammarKey: Record<GrammaticalCase | 'verb', string>
   light: string
   dark: string
   aboutButton: string
@@ -74,6 +77,8 @@ const UI: Record<Lang, {
     presetAria: 'Grammar level',
     toggles: { person: 'Subject as pronoun', modal: 'Modal verb', dative: 'Dative object', adjective: 'Adjective', tenses: 'Tense', voice: 'Voice', satzart: 'Sentence type', indefinite: 'Indefinite article', subjectIndefinite: 'Indefinite subject article', recipientIndefinite: 'Indefinite dative article', negation: 'Negation', objectPronoun: 'Accusative as pronoun', dativePronoun: 'Dative as pronoun' },
     dimensions: 'Dimensions', options: 'Options', appearance: 'Appearance', light: 'Light', dark: 'Dark',
+    grammarColours: 'Case and verb colours',
+    grammarKey: { nom: 'Nominative', acc: 'Accusative', dat: 'Dative', verb: 'Verb' },
     aboutButton: 'About Satz-Satz', aboutKicker: 'About the project', aboutTitle: 'Satz-Satz',
     about: [
       'An interactive trainer for German sentence grammar. Instead of memorising rules first, change one part of a sentence and instantly see what else changes.',
@@ -96,6 +101,8 @@ const UI: Record<Lang, {
     presetAria: 'Уровень грамматики',
     toggles: { person: 'Подлежащее — местоимение', modal: 'Модальный глагол', dative: 'Дательное дополнение', adjective: 'Прилагательное', tenses: 'Время', voice: 'Залог', satzart: 'Тип предложения', indefinite: 'Неопределённый артикль', subjectIndefinite: 'Неопределённый артикль подлежащего', recipientIndefinite: 'Неопределённый артикль датива', negation: 'Отрицание', objectPronoun: 'Аккузатив — местоимение', dativePronoun: 'Датив — местоимение' },
     dimensions: 'Параметры', options: 'Опции', appearance: 'Оформление', light: 'Светлая', dark: 'Тёмная',
+    grammarColours: 'Цвета падежей и глаголов',
+    grammarKey: { nom: 'Номинатив', acc: 'Аккузатив', dat: 'Датив', verb: 'Глагол' },
     aboutButton: 'О Satz-Satz', aboutKicker: 'О проекте', aboutTitle: 'Satz-Satz',
     about: [
       'Интерактивный тренажёр грамматики немецких предложений. Вместо того чтобы сначала запоминать правила, измените одну часть предложения и сразу увидите, что меняется вместе с ней.',
@@ -153,6 +160,7 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang)
   const [langOpen, setLangOpen] = useState(false)
   const [theme, setTheme] = useState<Theme>(initialTheme)
+  const [grammarColours, setGrammarColours] = useState(() => readStorage(GRAMMAR_COLOURS_KEY) === 'true')
   const [modal, setModal] = useState<Modal>(null)
   const ui = UI[lang]
 
@@ -313,6 +321,7 @@ export default function App() {
         end={variant.end}
         translation={variant[lang]}
         lang={lang}
+        grammarKey={grammarColours ? ui.grammarKey : undefined}
       />
       <div className="selectors" style={dialGridStyle}>
         {dialSlots.map(({ key, number, dial: dialIndex, label, title, article }) => {
@@ -425,6 +434,19 @@ export default function App() {
                     {ui.dark}
                   </button>
                 </div>
+                <label className="menu-toggle">
+                  <span>{ui.grammarColours}</span>
+                  <input
+                    type="checkbox"
+                    checked={grammarColours}
+                    onChange={(event) => {
+                      const enabled = event.currentTarget.checked
+                      setGrammarColours(enabled)
+                      writeStorage(GRAMMAR_COLOURS_KEY, String(enabled))
+                    }}
+                  />
+                  <span className="toggle-track" aria-hidden="true"><span /></span>
+                </label>
               </div>
               <div className="menu-footer">
                 <button
