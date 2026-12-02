@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { activePreset, DIAL, DIALS } from '../de/grammar'
 import { makeInitialState, reduce, type AppState, type Action } from './reducer'
 
@@ -297,6 +297,23 @@ describe('reducer', () => {
     const state = run({ type: 'toggle', key: 'person' }, { type: 'randomize' })
     expect(state.selection.indices[DIAL.person]).toBeGreaterThanOrEqual(0)
     expect(state.selection.indices[DIAL.person]).toBeLessThan(DIALS[DIAL.person].values.length)
+  })
+
+  it('randomizes into newly appended accusative and dative pronouns', () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.99)
+    try {
+      const state = run(
+        { type: 'toggle', key: 'objectPronoun' },
+        { type: 'toggle', key: 'dative' },
+        { type: 'toggle', key: 'dativePronoun' },
+        { type: 'randomize' },
+      )
+      expect(state.selection.indices[DIAL.accPronoun]).toBe(8)
+      expect(state.selection.indices[DIAL.datPronoun]).toBe(8)
+      expect(state.history[0].de).toBe('Die Kinder machen Sie Ihnen zu.')
+    } finally {
+      random.mockRestore()
+    }
   })
 
   it('randomize respects modal restriction on tense (only Präsens / Präteritum)', () => {

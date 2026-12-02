@@ -13,8 +13,8 @@ import { activePreset, compose, DIAL, dialHints, DIALS, initialSelection, isDial
 // person:  0 ich · 1 du · 2 er · 3 sie (she) · 4 es · 5 wir · 6 ihr · 7 sie (they) · 8 Sie (formal)
 // modal:   0 können · 1 müssen · 2 wollen
 // recipient: 0 der Frau · 1 dem Kind · 2 dem Mann · 3 den Kindern
-// accPronoun: 0 ihn · 1 sie · 2 es
-// datPronoun: 0 mir · 1 dir · 2 ihm · 3 ihr · 4 uns · 5 euch · 6 ihnen
+// accPronoun: 0 ihn · 1 sie (fem.) · 2 es · 3 mich · 4 dich · 5 uns · 6 euch · 7 sie (pl.) · 8 Sie
+// datPronoun: 0 mir · 1 dir · 2 ihm (masc.) · 3 ihr · 4 uns · 5 euch · 6 ihnen · 7 ihm (neut.) · 8 Ihnen
 
 interface Setup {
   subject?: number
@@ -178,6 +178,14 @@ describe('indefinite article', () => {
 })
 
 describe('accusative pronoun', () => {
+  it('distinguishes feminine singular, plural and formal readings in both languages', () => {
+    expect(DIALS[DIAL.accPronoun].values).toEqual(['ihn', 'sie', 'es', 'mich', 'dich', 'uns', 'euch', 'sie', 'Sie'])
+    for (const lang of ['en', 'ru'] as const) {
+      const hints = dialHints(DIAL.accPronoun, lang)
+      expect(new Set([hints[1], hints[7], hints[8]].filter(Boolean)).size).toBe(3)
+    }
+  })
+
   it('fills the accusative slot with a selectable pronoun, like Person does for the subject', () => {
     expect(de({ toggles: { objectPronoun: true } })).toBe('Der Mann öffnet ihn.')
     expect(de({ accPronoun: 1 })).toBe('Der Mann öffnet sie.')
@@ -201,12 +209,39 @@ describe('accusative pronoun', () => {
     expect(ru({ accPronoun: 1, tense: 1, voice: 1 })).toBe('Она была открыта мужчиной.')
   })
 
+  it.each([
+    [{ accPronoun: 3 }, 'Ich werde vom Mann geöffnet.', 'I am opened by the man.', 'Я открываюсь мужчиной.'],
+    [{ accPronoun: 5 }, 'Wir werden vom Mann geöffnet.', 'We are opened by the man.', 'Мы открываемся мужчиной.'],
+    [{ accPronoun: 4, tense: 1, satzart: 1 }, 'Wurdest du vom Mann geöffnet?', 'Were you opened by the man?', 'Ты был открыт мужчиной?'],
+    [{ accPronoun: 7, tense: 2 }, 'Sie sind vom Mann geöffnet worden.', 'They have been opened by the man.', 'Они были открыты мужчиной.'],
+    [{ accPronoun: 6, tense: 3 }, 'Ihr werdet vom Mann geöffnet werden.', 'You will be opened by the man.', 'Вы будете открыты мужчиной.'],
+    [{ accPronoun: 8, satzart: 3, toggles: { modal: true } }, '…, dass Sie vom Mann geöffnet werden können.', '…, that you can be opened by the man.', '…, что Вы можете быть открыты мужчиной.'],
+    [{ accPronoun: 5, modal: 1, toggles: { modal: true } }, 'Wir müssen vom Mann geöffnet werden.', 'We have to be opened by the man.', 'Мы должны быть открыты мужчиной.'],
+    [{ accPronoun: 6, tense: 1, toggles: { modal: true } }, 'Ihr konntet vom Mann geöffnet werden.', 'You could be opened by the man.', 'Вы могли быть открыты мужчиной.'],
+  ] as const)('uses the promoted person in the passive (%#)', (setup, german, english, russian) => {
+    const passive = { ...setup, voice: 1 }
+    expect(de(passive)).toBe(german)
+    expect(en(passive)).toBe(english)
+    expect(ru(passive)).toBe(russian)
+  })
+
   it('suppresses the adjective while the object is a pronoun', () => {
     expect(de({ toggles: { adjective: true, objectPronoun: true } })).toBe('Der Mann öffnet ihn.')
   })
 })
 
 describe('dative pronoun', () => {
+  it('distinguishes masculine and neuter ihm, and plural ihnen and formal Ihnen', () => {
+    expect(DIALS[DIAL.datPronoun].values).toEqual(['mir', 'dir', 'ihm', 'ihr', 'uns', 'euch', 'ihnen', 'ihm', 'Ihnen'])
+    for (const lang of ['en', 'ru'] as const) {
+      const hints = dialHints(DIAL.datPronoun, lang)
+      expect(new Set([hints[2], hints[7]].filter(Boolean)).size).toBe(2)
+      expect(new Set([hints[6], hints[8]].filter(Boolean)).size).toBe(2)
+    }
+    expect(en({ datPronoun: 2 })).toBe('The man opens the door for him.')
+    expect(en({ datPronoun: 7 })).toBe('The man opens the door for it.')
+  })
+
   it('fills the dative slot with a personal pronoun', () => {
     expect(de({ datPronoun: 0 })).toBe('Der Mann öffnet mir die Tür.')
     expect(de({ datPronoun: 3 })).toBe('Der Mann öffnet ihr die Tür.')
@@ -220,6 +255,19 @@ describe('dative pronoun', () => {
     expect(de({ datPronoun: 1, accPronoun: 1 })).toBe('Der Mann öffnet sie dir.')
     expect(ru({ datPronoun: 0, toggles: { objectPronoun: true } })).toBe('Мужчина открывает его мне.')
     expect(en({ datPronoun: 0, toggles: { objectPronoun: true } })).toBe('The man opens it for me.')
+  })
+
+  it.each([
+    [{ accPronoun: 3, datPronoun: 1 }, 'mich dir', 'me for you', 'меня тебе'],
+    [{ accPronoun: 4, datPronoun: 4 }, 'dich uns', 'you for us', 'тебя нам'],
+    [{ accPronoun: 5, datPronoun: 5 }, 'uns euch', 'us for you', 'нас вам'],
+    [{ accPronoun: 6, datPronoun: 0 }, 'euch mir', 'you for me', 'вас мне'],
+    [{ accPronoun: 7, datPronoun: 8 }, 'sie Ihnen', 'them for you', 'их Вам'],
+    [{ accPronoun: 8, datPronoun: 6 }, 'Sie ihnen', 'you for them', 'Вас им'],
+  ])('composes the expanded two-pronoun combinations (%#)', (setup, german, english, russian) => {
+    expect(de({ ...setup, satzart: 2 })).toBe(`…, weil der Mann ${german} öffnet.`)
+    expect(en(setup)).toBe(`The man opens ${english}.`)
+    expect(ru(setup)).toBe(`Мужчина открывает ${russian}.`)
   })
 
   it('keeps the dative pronoun before the von-agent in Passiv', () => {
@@ -644,7 +692,7 @@ describe('English translation', () => {
     expect(en({ modal: 1, voice: 1, toggles: { modal: true } })).toBe('The door has to be opened by the man.')
   })
 
-  it('translates object pronouns as it', () => {
+  it('translates the legacy singular object readings as it', () => {
     expect(en({ toggles: { objectPronoun: true } })).toBe('The man opens it.')
     expect(en({ voice: 1, toggles: { objectPronoun: true } })).toBe('It is opened by the man.')
   })

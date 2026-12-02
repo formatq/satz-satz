@@ -42,7 +42,7 @@ export interface Toggles {
   recipientIndefinite: boolean
   /** On → negated sentence: `nicht` before the verb cluster, or `kein-` when the object is indefinite. */
   negation: boolean
-  /** On → personal pronouns (ihn/sie/es) fill the Accusative UI slot; suppresses adjective and article. */
+  /** On → personal pronouns fill the Accusative UI slot and suppress its adjective and article. */
   objectPronoun: boolean
   /** On → personal pronouns (mir/dir/…) fill the Dative UI slot. Only meaningful while dative is on. */
   dativePronoun: boolean

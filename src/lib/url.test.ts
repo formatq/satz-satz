@@ -44,6 +44,20 @@ describe('url state', () => {
     }
   })
 
+  it.each([
+    [1, 2, 'Der Mann öffnet sie ihm.', 'The man opens it for him.', 'Мужчина открывает её ему.'],
+    [7, 7, 'Der Mann öffnet sie ihm.', 'The man opens them for it.', 'Мужчина открывает их ему.'],
+    [8, 8, 'Der Mann öffnet Sie Ihnen.', 'The man opens you for you.', 'Мужчина открывает Вас Вам.'],
+  ])('restores accusative %i and dative %i from a shared link', (acc, dat, german, english, russian) => {
+    const hash = `#d=0.0.0.0.0.0.0.0.0.0.${acc}.${dat}&t=dative%2CdativePronoun%2CobjectPronoun`
+    const decoded = decodeSelectionFromHash(hash)!
+    const variant = compose(decoded)
+    expect(variant.de.map(([word]) => word).join(' ') + variant.end).toBe(german)
+    expect(variant.en).toBe(english)
+    expect(variant.ru).toBe(russian)
+    expect(encodeSelectionToHash(decoded)).toBe(hash)
+  })
+
   it('roundtrips A1, A2, and B1 presets cleanly', () => {
     for (const id of PRESET_IDS) {
       const sel = initialSelection()

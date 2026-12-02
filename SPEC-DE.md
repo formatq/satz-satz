@@ -17,8 +17,8 @@ The UI has nine stable numbered positions. A hidden optional position retains it
 1. **Subject** — `der Mann`, `die Frau`, `das Kind`, `die Kinder`; with **Subject as pronoun**, the same slot instead contains `ich`, `du`, `er`, `sie` (she), `es`, `wir`, `ihr`, `sie` (they), `Sie` (formal).
 2. **Verb** — `öffnen`, `reparieren`, `aufmachen`, `zumachen`.
 3. **Modal verb** — `können`, `müssen`, `wollen`.
-4. **Accusative** (the direct object) — `die Tür`, `der Schrank`, `das Fenster`; with **Accusative as pronoun**, the same slot instead contains `ihn`, `sie`, `es`. The short case label carries a full hover explanation.
-5. **Dative** — `der Frau`, `dem Kind`, `dem Mann`, `den Kindern`; with **Dative as pronoun**, the same slot instead contains `mir`, `dir`, `ihm`, `ihr`, `uns`, `euch`, `ihnen`. A benefactive dative recipient; the nouns repeat the Subject dial so the learner sees the same words change case.
+4. **Accusative** (the direct object) — `die Tür`, `der Schrank`, `das Fenster`. With **Accusative as pronoun**, the same slot contains `ihn`, `sie` (feminine singular), `es`, `mich`, `dich`, `uns`, `euch`, `sie` (plural), and `Sie` (formal). The short case label carries a full hover explanation.
+5. **Dative** — `der Frau`, `dem Kind`, `dem Mann`, `den Kindern`. With **Dative as pronoun**, the same slot contains `mir`, `dir`, `ihm` (masculine), `ihr`, `uns`, `euch`, `ihnen`, `ihm` (neuter), and `Ihnen` (formal). The dative marks the beneficiary. Its nouns repeat the Subject dial so the learner sees the same words change case.
 6. **Adjective** — `alt`, `neu`, `kaputt`.
 7. **Tense** — Präsens, Präteritum, Perfekt, Futur I.
 8. **Voice** — Aktiv and Vorgangspassiv.
@@ -57,8 +57,8 @@ All configuration is in the top-left hamburger menu.
 - **Dative object** adds a recipient in the Mittelfeld: before an accusative noun, after an accusative pronoun, and before the `von` agent in Passiv. Translations render it as a Russian dative (active) or «для …» (passive) and as an English for-phrase.
 - Articles are not in the menu: each noun phrase has its own der/ein switch in the selector header. The accusative switch drives adjective endings (weak after der-words, mixed after ein-words) and negation (`kein-` for an indefinite object, `nicht` otherwise).
 - **Negation** uses `nicht` after the object or agent phrase, but uses `kein-` for an indefinite object.
-- **Accusative as pronoun** swaps the Accusative column to `ihn/sie/es` (nominative `er/sie/es` in Passiv). It locks Adjective and hides the accusative article switch.
-- **Dative as pronoun** swaps the Dative column to the full personal paradigm `mir … ihnen` and hides the dative article switch. The entry is locked until Dative object is on and resets together with it. Pronoun order follows the Mittelfeld rule: a pronoun precedes a noun phrase, and the accusative pronoun precedes the dative one (`öffnet sie mir`).
+- **Accusative as pronoun** swaps the Accusative column to personal pronouns, locks Adjective, and hides the accusative article switch. In Passiv, the pronoun takes its nominative form and drives verb agreement, as in `mich → ich werde` and `uns → wir werden`.
+- **Dative as pronoun** swaps the Dative column to personal pronouns and hides the dative article switch. The entry is locked until Dative object is on and resets together with it. A pronoun precedes a noun phrase, and the accusative pronoun precedes the dative one (`öffnet sie mir`).
 - **Appearance** switches between light and dark themes.
 - **About** explains the trainer in the selected interface language and displays the current app version.
 - **Changelog** shows user-facing release notes per version in the selected interface language, opened from the menu or from About.

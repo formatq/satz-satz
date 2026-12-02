@@ -24,8 +24,6 @@ interface Subject {
   person: Person
   /** Russian conjugation row when it differs from German `person` (formal Sie uses 3pl in German, 2pl in Russian). */
   ruPerson?: Person
-  /** Disambiguating selector gloss in each UI language (used for the three sie/Sie entries). */
-  hint?: Record<Lang, string>
   ru: string
   ruGender: RuGender
   ruInstr: string
@@ -48,35 +46,49 @@ const SUBJECTS: Subject[] = [
   },
 ]
 
-// Personal pronouns as subjects. They reuse the Subject shape, so every slot
-// (agreement, von-phrase, Russian) works unchanged.
-const PERSONS: Subject[] = [
+interface PersonalPronoun extends Subject {
+  acc: { de: string; ru: string }
+  dat: Pick<Recipient, 'de' | 'ru' | 'ruFor'>
+  enObject: string
+  hint?: Record<Lang, string>
+}
+
+const PERSONS: PersonalPronoun[] = [
   {
     de: 'ich', von: 'von mir', person: 0, ru: 'я', ruGender: 'm', ruInstr: 'мной', en: 'I', enBy: 'by me',
+    acc: { de: 'mich', ru: 'меня' }, dat: { de: 'mir', ru: 'мне', ruFor: 'для меня' }, enObject: 'me',
   },
   {
     de: 'du', von: 'von dir', person: 1, ru: 'ты', ruGender: 'm', ruInstr: 'тобой', en: 'you', enBy: 'by you',
+    acc: { de: 'dich', ru: 'тебя' }, dat: { de: 'dir', ru: 'тебе', ruFor: 'для тебя' }, enObject: 'you',
   },
   {
     de: 'er', von: 'von ihm', person: 2, ru: 'он', ruGender: 'm', ruInstr: 'им', en: 'he', enBy: 'by him',
+    acc: { de: 'ihn', ru: 'его' }, dat: { de: 'ihm', ru: 'ему', ruFor: 'для него' }, enObject: 'him',
   },
   {
     de: 'sie', von: 'von ihr', person: 2, hint: { en: 'she', ru: 'она' }, ru: 'она', ruGender: 'f', ruInstr: 'ей', en: 'she', enBy: 'by her',
+    acc: { de: 'sie', ru: 'её' }, dat: { de: 'ihr', ru: 'ей', ruFor: 'для неё' }, enObject: 'her',
   },
   {
     de: 'es', von: 'von ihm', person: 2, ru: 'оно', ruGender: 'n', ruInstr: 'им', en: 'it', enBy: 'by it',
+    acc: { de: 'es', ru: 'его' }, dat: { de: 'ihm', ru: 'ему', ruFor: 'для него' }, enObject: 'it',
   },
   {
     de: 'wir', von: 'von uns', person: 3, ru: 'мы', ruGender: 'pl', ruInstr: 'нами', en: 'we', enBy: 'by us',
+    acc: { de: 'uns', ru: 'нас' }, dat: { de: 'uns', ru: 'нам', ruFor: 'для нас' }, enObject: 'us',
   },
   {
     de: 'ihr', von: 'von euch', person: 4, ru: 'вы', ruGender: 'pl', ruInstr: 'вами', en: 'you', enBy: 'by you',
+    acc: { de: 'euch', ru: 'вас' }, dat: { de: 'euch', ru: 'вам', ruFor: 'для вас' }, enObject: 'you',
   },
   {
     de: 'sie', von: 'von ihnen', person: 5, hint: { en: 'they', ru: 'они' }, ru: 'они', ruGender: 'pl', ruInstr: 'ими', en: 'they', enBy: 'by them',
+    acc: { de: 'sie', ru: 'их' }, dat: { de: 'ihnen', ru: 'им', ruFor: 'для них' }, enObject: 'them',
   },
   {
     de: 'Sie', von: 'von Ihnen', person: 5, ruPerson: 4, hint: { en: 'formal you', ru: 'Вы, вежл.' }, ru: 'Вы', ruGender: 'pl', ruInstr: 'Вами', en: 'you', enBy: 'by you',
+    acc: { de: 'Sie', ru: 'Вас' }, dat: { de: 'Ihnen', ru: 'Вам', ruFor: 'для Вас' }, enObject: 'you',
   },
 ]
 
@@ -95,8 +107,8 @@ interface Verb {
     pres: string[]
     fut: string[]
     past: Record<RuGender, string>
-    passivPres: string
-    passivPart: Record<'m' | 'f' | 'n', string>
+    passivPres: string[]
+    passivPart: Record<RuGender, string>
   }
 }
 
@@ -112,8 +124,8 @@ const VERBS: Verb[] = [
       pres: ['открываю', 'открываешь', 'открывает', 'открываем', 'открываете', 'открывают'],
       fut: ['открою', 'откроешь', 'откроет', 'откроем', 'откроете', 'откроют'],
       past: { m: 'открыл', f: 'открыла', n: 'открыло', pl: 'открыли' },
-      passivPres: 'открывается',
-      passivPart: { m: 'открыт', f: 'открыта', n: 'открыто' },
+      passivPres: ['открываюсь', 'открываешься', 'открывается', 'открываемся', 'открываетесь', 'открываются'],
+      passivPart: { m: 'открыт', f: 'открыта', n: 'открыто', pl: 'открыты' },
     },
   },
   {
@@ -127,8 +139,8 @@ const VERBS: Verb[] = [
       pres: ['ремонтирую', 'ремонтируешь', 'ремонтирует', 'ремонтируем', 'ремонтируете', 'ремонтируют'],
       fut: ['отремонтирую', 'отремонтируешь', 'отремонтирует', 'отремонтируем', 'отремонтируете', 'отремонтируют'],
       past: { m: 'отремонтировал', f: 'отремонтировала', n: 'отремонтировало', pl: 'отремонтировали' },
-      passivPres: 'ремонтируется',
-      passivPart: { m: 'отремонтирован', f: 'отремонтирована', n: 'отремонтировано' },
+      passivPres: ['ремонтируюсь', 'ремонтируешься', 'ремонтируется', 'ремонтируемся', 'ремонтируетесь', 'ремонтируются'],
+      passivPart: { m: 'отремонтирован', f: 'отремонтирована', n: 'отремонтировано', pl: 'отремонтированы' },
     },
   },
   {
@@ -142,8 +154,8 @@ const VERBS: Verb[] = [
       pres: ['открываю', 'открываешь', 'открывает', 'открываем', 'открываете', 'открывают'],
       fut: ['открою', 'откроешь', 'откроет', 'откроем', 'откроете', 'откроют'],
       past: { m: 'открыл', f: 'открыла', n: 'открыло', pl: 'открыли' },
-      passivPres: 'открывается',
-      passivPart: { m: 'открыт', f: 'открыта', n: 'открыто' },
+      passivPres: ['открываюсь', 'открываешься', 'открывается', 'открываемся', 'открываетесь', 'открываются'],
+      passivPart: { m: 'открыт', f: 'открыта', n: 'открыто', pl: 'открыты' },
     },
   },
   {
@@ -157,8 +169,8 @@ const VERBS: Verb[] = [
       pres: ['закрываю', 'закрываешь', 'закрывает', 'закрываем', 'закрываете', 'закрывают'],
       fut: ['закрою', 'закроешь', 'закроет', 'закроем', 'закроете', 'закроют'],
       past: { m: 'закрыл', f: 'закрыла', n: 'закрыло', pl: 'закрыли' },
-      passivPres: 'закрывается',
-      passivPart: { m: 'закрыт', f: 'закрыта', n: 'закрыто' },
+      passivPres: ['закрываюсь', 'закрываешься', 'закрывается', 'закрываемся', 'закрываетесь', 'закрываются'],
+      passivPart: { m: 'закрыт', f: 'закрыта', n: 'закрыто', pl: 'закрыты' },
     },
   },
 ]
@@ -166,6 +178,8 @@ const VERBS: Verb[] = [
 /** Auxiliary paradigms, indexed by Person. */
 const HABEN = ['habe', 'hast', 'hat', 'haben', 'habt', 'haben']
 const WERDEN = ['werde', 'wirst', 'wird', 'werden', 'werdet', 'werden']
+const WURDEN = ['wurde', 'wurdest', 'wurde', 'wurden', 'wurdet', 'wurden']
+const SEIN = ['bin', 'bist', 'ist', 'sind', 'seid', 'sind']
 
 interface Modal {
   lemma: string
@@ -228,8 +242,6 @@ interface Obj {
   ru: string
   ruAcc: string
   ruGender: 'm' | 'f' | 'n'
-  ruWas: string
-  ruWillBe: string
   en: string
 }
 
@@ -238,52 +250,31 @@ interface Obj {
 const OBJECTS: Obj[] = [
   {
     de: 'die Tür', noun: 'Tür', gender: 'f', artNom: 'die', artAcc: 'die', einNom: 'eine', einAcc: 'eine',
-    ru: 'дверь', ruAcc: 'дверь', ruGender: 'f', ruWas: 'была', ruWillBe: 'будет', en: 'door',
+    ru: 'дверь', ruAcc: 'дверь', ruGender: 'f', en: 'door',
   },
   {
     de: 'der Schrank', noun: 'Schrank', gender: 'm', artNom: 'der', artAcc: 'den', einNom: 'ein', einAcc: 'einen',
-    ru: 'шкаф', ruAcc: 'шкаф', ruGender: 'm', ruWas: 'был', ruWillBe: 'будет', en: 'cupboard',
+    ru: 'шкаф', ruAcc: 'шкаф', ruGender: 'm', en: 'cupboard',
   },
   {
     de: 'das Fenster', noun: 'Fenster', gender: 'n', artNom: 'das', artAcc: 'das', einNom: 'ein', einAcc: 'ein',
-    ru: 'окно', ruAcc: 'окно', ruGender: 'n', ruWas: 'было', ruWillBe: 'будет', en: 'window',
+    ru: 'окно', ruAcc: 'окно', ruGender: 'n', en: 'window',
   },
 ]
 
-// Personal pronouns filling the Accusative slot, like PERSONS fills Subjekt.
-// Third person only: with öffnen/reparieren an animate object (mich, dich)
-// would be nonsense, while ihn/sie/es refer to the three object nouns.
-interface AccPronoun {
-  acc: string
-  /** Nominative, for when the pronoun becomes the Passiv subject (ihn → er). */
-  nom: string
-  ruAcc: string
-  ruNom: string
-  ruGender: 'm' | 'f' | 'n'
-}
-
-const ACC_PRONOUNS: AccPronoun[] = [
-  { acc: 'ihn', nom: 'er', ruAcc: 'его', ruNom: 'он', ruGender: 'm' },
-  { acc: 'sie', nom: 'sie', ruAcc: 'её', ruNom: 'она', ruGender: 'f' },
-  { acc: 'es', nom: 'es', ruAcc: 'его', ruNom: 'оно', ruGender: 'n' },
-]
-
-/** Russian past copula by gender, for pronoun passive subjects (он был открыт). */
-const RU_WAS: Record<'m' | 'f' | 'n', string> = { m: 'был', f: 'была', n: 'было' }
-
-// Personal pronouns filling the Dative slot. Recipients are people, so the
-// whole paradigm is sensible (öffnet mir/dir/uns die Tür). They reuse the
-// Recipient shape: a pronoun has no article, so `ein` repeats the base form
-// and the der/ein switch is hidden in the UI.
-const DAT_PRONOUNS: Recipient[] = [
-  { de: 'mir', ein: 'mir', ru: 'мне', ruFor: 'для меня', en: 'for me', enA: 'for me' },
-  { de: 'dir', ein: 'dir', ru: 'тебе', ruFor: 'для тебя', en: 'for you', enA: 'for you' },
-  { de: 'ihm', ein: 'ihm', ru: 'ему', ruFor: 'для него', en: 'for him', enA: 'for him' },
-  { de: 'ihr', ein: 'ihr', ru: 'ей', ruFor: 'для неё', en: 'for her', enA: 'for her' },
-  { de: 'uns', ein: 'uns', ru: 'нам', ruFor: 'для нас', en: 'for us', enA: 'for us' },
-  { de: 'euch', ein: 'euch', ru: 'вам', ruFor: 'для вас', en: 'for you', enA: 'for you' },
-  { de: 'ihnen', ein: 'ihnen', ru: 'им', ruFor: 'для них', en: 'for them', enA: 'for them' },
-]
+// Keep existing accusative and dative indices stable in shared links.
+const ACC_PRONOUNS = [2, 3, 4, 0, 1, 5, 6, 7, 8].map((index) => PERSONS[index])
+const DAT_PRONOUNS = [0, 1, 2, 3, 5, 6, 7, 4, 8].map((index) => {
+  const p = PERSONS[index]
+  const en = `for ${p.enObject}`
+  return {
+    ...p.dat,
+    ein: p.dat.de,
+    en,
+    enA: en,
+    hint: p.dat.de === 'ihm' ? { en: p.en, ru: p.ru } : p.hint,
+  }
+})
 
 interface Adjective {
   de: string
@@ -362,14 +353,26 @@ export const DIALS: DialSpec[] = [
   { id: 'voice', label: 'Genus Verbi', values: [...VOICES] },
   { id: 'satzart', label: 'Satzart', values: SATZARTEN.map((s) => s.de) },
   { id: 'recipient', label: 'Dativobjekt', values: RECIPIENTS.map((r) => r.de) },
-  { id: 'accPronoun', label: 'Pronomen (Akkusativ)', values: ACC_PRONOUNS.map((p) => p.acc) },
+  { id: 'accPronoun', label: 'Pronomen (Akkusativ)', values: ACC_PRONOUNS.map((p) => p.acc.de) },
   { id: 'datPronoun', label: 'Pronomen (Dativ)', values: DAT_PRONOUNS.map((p) => p.de) },
 ]
 
 /** Per-value glosses for dials with homographs (e.g. the three sie/Sie pronouns). */
 export function dialHints(dial: number, lang: Lang): (string | undefined)[] {
-  if (DIALS[dial].id !== 'person') return []
-  return PERSONS.map((p) => p.hint?.[lang])
+  switch (DIALS[dial].id) {
+    case 'person':
+      return PERSONS.map((p) => p.hint?.[lang])
+    case 'accPronoun':
+      return ACC_PRONOUNS.map((p) =>
+        p.acc.de === 'sie' && p.ruGender === 'f'
+          ? lang === 'en' ? 'fem. singular' : 'ж. р., ед. ч.'
+          : p.hint?.[lang],
+      )
+    case 'datPronoun':
+      return DAT_PRONOUNS.map((p) => p.hint?.[lang])
+    default:
+      return []
+  }
 }
 
 export type MenuToggleKey =
@@ -534,7 +537,7 @@ interface Ctx {
   adjective: Adjective | null
   recipient: Recipient | null
   /** When set, the pronoun replaces the accusative noun phrase entirely. */
-  accPron: AccPronoun | null
+  accPron: PersonalPronoun | null
   indef: boolean
   subjIndef: boolean
   recIndef: boolean
@@ -570,7 +573,7 @@ function adjectiveEnding(gender: 'm' | 'f' | 'n', kase: 'nom' | 'acc', indef: bo
 
 function objectTokens(c: Ctx, kase: 'nom' | 'acc'): Token[] {
   const o = c.object
-  if (c.accPron) return [[kase === 'nom' ? c.accPron.nom : c.accPron.acc, 'obj']]
+  if (c.accPron) return [[kase === 'nom' ? c.accPron.de : c.accPron.acc.de, 'obj']]
   let article = c.indef
     ? kase === 'nom' ? o.einNom : o.einAcc
     : kase === 'nom' ? o.artNom : o.artAcc
@@ -621,17 +624,18 @@ const partizip2: Slot = (c) => [[c.verb.partizip2, 'verb']]
 const infinitiv: Slot = (c) => [[c.verb.lemma, 'verb']]
 const auxHaben: Slot = (c) => [[HABEN[c.subject.person], 'aux']]
 const auxWerden: Slot = (c) => [[WERDEN[c.subject.person], 'aux']]
-// Passiv finite verbs agree with the object (always singular here), not the agent.
-const wirdSg: Slot = () => [['wird', 'aux']]
-const wurdeSg: Slot = () => [['wurde', 'aux']]
-const istSg: Slot = () => [['ist', 'aux']]
+// Passiv finite verbs agree with the promoted accusative object.
+const passivePerson = (c: Ctx): Person => c.accPron?.person ?? 2
+const passiveWerden: Slot = (c) => [[WERDEN[passivePerson(c)], 'aux']]
+const passiveWurden: Slot = (c) => [[WURDEN[passivePerson(c)], 'aux']]
+const passiveSein: Slot = (c) => [[SEIN[passivePerson(c)], 'aux']]
 const worden: Slot = () => [['worden', 'aux']]
 const werdenInf: Slot = () => [['werden', 'aux']]
-// The modal takes the finite slot; in Passiv it agrees with the (singular) object.
+// The modal takes the finite slot.
 const modalPraesens: Slot = (c) => [[c.modal!.praesens[c.subject.person], 'aux']]
 const modalPraeteritum: Slot = (c) => [[c.modal!.praeteritum[c.subject.person], 'aux']]
-const modalPraesensSg: Slot = (c) => [[c.modal!.praesens[2], 'aux']]
-const modalPraeteritumSg: Slot = (c) => [[c.modal!.praeteritum[2], 'aux']]
+const passiveModalPraesens: Slot = (c) => [[c.modal!.praesens[passivePerson(c)], 'aux']]
+const passiveModalPraeteritum: Slot = (c) => [[c.modal!.praeteritum[passivePerson(c)], 'aux']]
 
 const FRAMES: Record<`${Satzart}|${Tense}|${Voice}`, Slot[]> = {
   // Hauptsatz: verb-second declarative.
@@ -639,29 +643,29 @@ const FRAMES: Record<`${Satzart}|${Tense}|${Voice}`, Slot[]> = {
   'Hauptsatz|Präteritum|Aktiv': [subjPhrase, finPraeteritum, objPhrase, prefix],
   'Hauptsatz|Perfekt|Aktiv': [subjPhrase, auxHaben, objPhrase, partizip2],
   'Hauptsatz|Futur I|Aktiv': [subjPhrase, auxWerden, objPhrase, infinitiv],
-  'Hauptsatz|Präsens|Passiv': [objAsSubject, wirdSg, vonPhrase, partizip2],
-  'Hauptsatz|Präteritum|Passiv': [objAsSubject, wurdeSg, vonPhrase, partizip2],
-  'Hauptsatz|Perfekt|Passiv': [objAsSubject, istSg, vonPhrase, partizip2, worden],
-  'Hauptsatz|Futur I|Passiv': [objAsSubject, wirdSg, vonPhrase, partizip2, werdenInf],
+  'Hauptsatz|Präsens|Passiv': [objAsSubject, passiveWerden, vonPhrase, partizip2],
+  'Hauptsatz|Präteritum|Passiv': [objAsSubject, passiveWurden, vonPhrase, partizip2],
+  'Hauptsatz|Perfekt|Passiv': [objAsSubject, passiveSein, vonPhrase, partizip2, worden],
+  'Hauptsatz|Futur I|Passiv': [objAsSubject, passiveWerden, vonPhrase, partizip2, werdenInf],
   // Frage (ja/nein): the finite verb moves to first position.
   'Frage|Präsens|Aktiv': [finPraesens, subjPhrase, objPhrase, prefix],
   'Frage|Präteritum|Aktiv': [finPraeteritum, subjPhrase, objPhrase, prefix],
   'Frage|Perfekt|Aktiv': [auxHaben, subjPhrase, objPhrase, partizip2],
   'Frage|Futur I|Aktiv': [auxWerden, subjPhrase, objPhrase, infinitiv],
-  'Frage|Präsens|Passiv': [wirdSg, objAsSubject, vonPhrase, partizip2],
-  'Frage|Präteritum|Passiv': [wurdeSg, objAsSubject, vonPhrase, partizip2],
-  'Frage|Perfekt|Passiv': [istSg, objAsSubject, vonPhrase, partizip2, worden],
-  'Frage|Futur I|Passiv': [wirdSg, objAsSubject, vonPhrase, partizip2, werdenInf],
+  'Frage|Präsens|Passiv': [passiveWerden, objAsSubject, vonPhrase, partizip2],
+  'Frage|Präteritum|Passiv': [passiveWurden, objAsSubject, vonPhrase, partizip2],
+  'Frage|Perfekt|Passiv': [passiveSein, objAsSubject, vonPhrase, partizip2, worden],
+  'Frage|Futur I|Passiv': [passiveWerden, objAsSubject, vonPhrase, partizip2, werdenInf],
   // Nebensatz: the finite verb moves to last position; separable
   // verbs fuse back together.
   'Nebensatz|Präsens|Aktiv': [subjPhrase, objPhrase, finPraesensFused],
   'Nebensatz|Präteritum|Aktiv': [subjPhrase, objPhrase, finPraeteritumFused],
   'Nebensatz|Perfekt|Aktiv': [subjPhrase, objPhrase, partizip2, auxHaben],
   'Nebensatz|Futur I|Aktiv': [subjPhrase, objPhrase, infinitiv, auxWerden],
-  'Nebensatz|Präsens|Passiv': [objAsSubject, vonPhrase, partizip2, wirdSg],
-  'Nebensatz|Präteritum|Passiv': [objAsSubject, vonPhrase, partizip2, wurdeSg],
-  'Nebensatz|Perfekt|Passiv': [objAsSubject, vonPhrase, partizip2, worden, istSg],
-  'Nebensatz|Futur I|Passiv': [objAsSubject, vonPhrase, partizip2, werdenInf, wirdSg],
+  'Nebensatz|Präsens|Passiv': [objAsSubject, vonPhrase, partizip2, passiveWerden],
+  'Nebensatz|Präteritum|Passiv': [objAsSubject, vonPhrase, partizip2, passiveWurden],
+  'Nebensatz|Perfekt|Passiv': [objAsSubject, vonPhrase, partizip2, worden, passiveSein],
+  'Nebensatz|Futur I|Passiv': [objAsSubject, vonPhrase, partizip2, werdenInf, passiveWerden],
 }
 
 // With a modal the finite slot holds the modal and the main verb becomes a
@@ -676,12 +680,12 @@ const MODAL_FRAMES: Record<`${Satzart}|${ModalTense}|${Voice}`, Slot[]> = {
   'Frage|Präteritum|Aktiv': [modalPraeteritum, subjPhrase, objPhrase, infinitiv],
   'Nebensatz|Präsens|Aktiv': [subjPhrase, objPhrase, infinitiv, modalPraesens],
   'Nebensatz|Präteritum|Aktiv': [subjPhrase, objPhrase, infinitiv, modalPraeteritum],
-  'Hauptsatz|Präsens|Passiv': [objAsSubject, modalPraesensSg, vonPhrase, partizip2, werdenInf],
-  'Hauptsatz|Präteritum|Passiv': [objAsSubject, modalPraeteritumSg, vonPhrase, partizip2, werdenInf],
-  'Frage|Präsens|Passiv': [modalPraesensSg, objAsSubject, vonPhrase, partizip2, werdenInf],
-  'Frage|Präteritum|Passiv': [modalPraeteritumSg, objAsSubject, vonPhrase, partizip2, werdenInf],
-  'Nebensatz|Präsens|Passiv': [objAsSubject, vonPhrase, partizip2, werdenInf, modalPraesensSg],
-  'Nebensatz|Präteritum|Passiv': [objAsSubject, vonPhrase, partizip2, werdenInf, modalPraeteritumSg],
+  'Hauptsatz|Präsens|Passiv': [objAsSubject, passiveModalPraesens, vonPhrase, partizip2, werdenInf],
+  'Hauptsatz|Präteritum|Passiv': [objAsSubject, passiveModalPraeteritum, vonPhrase, partizip2, werdenInf],
+  'Frage|Präsens|Passiv': [passiveModalPraesens, objAsSubject, vonPhrase, partizip2, werdenInf],
+  'Frage|Präteritum|Passiv': [passiveModalPraeteritum, objAsSubject, vonPhrase, partizip2, werdenInf],
+  'Nebensatz|Präsens|Passiv': [objAsSubject, vonPhrase, partizip2, werdenInf, passiveModalPraesens],
+  'Nebensatz|Präteritum|Passiv': [objAsSubject, vonPhrase, partizip2, werdenInf, passiveModalPraeteritum],
 }
 
 // ---------------------------------------------------------------------------
@@ -696,6 +700,9 @@ function ruModalPres(modal: Modal, person: Person, gender: RuGender): string {
   return modal.ru.presGender?.[gender] ?? modal.ru.pres[person]
 }
 
+const RU_WAS: Record<RuGender, string> = { m: 'был', f: 'была', n: 'было', pl: 'были' }
+const RU_BE_FUTURE = ['буду', 'будешь', 'будет', 'будем', 'будете', 'будут']
+
 /** Clause body without final punctuation or leading capital. */
 function russianBody(c: Ctx, tense: Tense, voice: Voice): string {
   const { subject, verb, modal, object, adjective } = c
@@ -708,7 +715,7 @@ function russianBody(c: Ctx, tense: Tense, voice: Voice): string {
     // noun (открывает женщине дверь), after an accusative pronoun (открывает её женщине).
     const dat = c.recipient ? c.recipient.ru : ''
     const obj = (c.accPron
-      ? [c.accPron.ruAcc, dat]
+      ? [c.accPron.acc.ru, dat]
       : [dat, adjective ? ruAdjective(adjective, object.ruGender, 'acc') : '', object.ruAcc]
     )
       .filter(Boolean)
@@ -731,12 +738,10 @@ function russianBody(c: Ctx, tense: Tense, voice: Voice): string {
     }
   }
   const objSubj = c.accPron
-    ? c.accPron.ruNom
+    ? c.accPron.ru
     : `${adjective ? ruAdjective(adjective, object.ruGender, 'nom') + ' ' : ''}${object.ru}`
-  // The pronoun brings its own gender for all agreement below (он был открыт).
-  const gender = c.accPron ? c.accPron.ruGender : object.ruGender
-  const was = c.accPron ? RU_WAS[gender] : object.ruWas
-  const willBe = c.accPron ? 'будет' : object.ruWillBe
+  const person = c.accPron?.ruPerson ?? passivePerson(c)
+  const gender = c.accPron?.ruGender ?? object.ruGender
   // A dative would be stilted in the Russian passive; «для + genitive» keeps
   // the beneficiary readable: открывается мужчиной для женщины.
   const agent = subject.ruInstr + (c.recipient ? ` ${c.recipient.ruFor}` : '')
@@ -746,17 +751,17 @@ function russianBody(c: Ctx, tense: Tense, voice: Voice): string {
     const form =
       tense === 'Präteritum'
         ? modal.ru.past[gender]
-        : ruModalPres(modal, 2, gender)
+        : ruModalPres(modal, person, gender)
     return `${objSubj} ${ne}${form} быть ${part} ${agent}`
   }
   switch (tense) {
     case 'Präsens':
-      return `${objSubj} ${ne}${verb.ru.passivPres} ${agent}`
+      return `${objSubj} ${ne}${verb.ru.passivPres[person]} ${agent}`
     case 'Präteritum':
     case 'Perfekt':
-      return `${objSubj} ${ne}${was} ${part} ${agent}`
+      return `${objSubj} ${ne}${RU_WAS[gender]} ${part} ${agent}`
     case 'Futur I':
-      return `${objSubj} ${ne}${willBe} ${part} ${agent}`
+      return `${objSubj} ${ne}${RU_BE_FUTURE[person]} ${part} ${agent}`
   }
 }
 
@@ -765,8 +770,12 @@ function russianBody(c: Ctx, tense: Tense, voice: Voice): string {
 // Präteritum/Perfekt stay distinct (opened / has opened) and questions get
 // their do-support (Does the man open …?).
 
-function enObjPhrase(c: Ctx): string {
-  if (c.accPron) return 'it'
+function enObjPhrase(c: Ctx, kase: 'nom' | 'acc' = 'acc'): string {
+  if (c.accPron) {
+    // The existing third-person singular choices refer to the three object nouns.
+    if (c.accPron.person === 2) return 'it'
+    return kase === 'nom' ? c.accPron.en : c.accPron.enObject
+  }
   const adjective = c.adjective?.en
   const first = adjective ?? c.object.en
   const article = c.indef ? (/^[aeiou]/.test(first) ? 'an' : 'a') : 'the'
@@ -834,7 +843,8 @@ function enActive(c: Ctx, tense: Tense, question: boolean): string {
 
 function enPassive(c: Ctx, tense: Tense, question: boolean): string {
   const verb = c.verb.en
-  const objSubj = enObjPhrase(c)
+  const subj = enObjPhrase(c, 'nom')
+  const is3 = passivePerson(c) === 2
   // The for-phrase precedes the by-agent: opened for the woman by the man.
   const by =
     (c.recipient ? `${c.recIndef ? c.recipient.enA : c.recipient.en} ` : '') +
@@ -845,29 +855,30 @@ function enPassive(c: Ctx, tense: Tense, question: boolean): string {
     const modal = c.modal.en
     if (modal.can) {
       const aux = past ? 'could' : 'can'
-      if (question) return `${aux} ${objSubj}${not ? ' not' : ''} be ${verb.part} ${by}`
-      return `${objSubj} ${not ? (past ? 'could not' : 'cannot') : aux} be ${verb.part} ${by}`
+      if (question) return `${aux} ${subj}${not ? ' not' : ''} be ${verb.part} ${by}`
+      return `${subj} ${not ? (past ? 'could not' : 'cannot') : aux} be ${verb.part} ${by}`
     }
-    // The passive subject is always 3sg here.
     const composite = { base: `${modal.base} be`, s3: `${modal.s3} be`, past: `${modal.past} be` }
-    return enSimple(objSubj, true, composite, `${verb.part} ${by}`, past, not, question)
+    return enSimple(subj, is3, composite, `${verb.part} ${by}`, past, not, question)
   }
   switch (tense) {
     case 'Präsens':
     case 'Präteritum': {
-      const be = past ? 'was' : 'is'
+      const be = past ? (is3 || subj === 'I' ? 'was' : 'were') : (is3 ? 'is' : subj === 'I' ? 'am' : 'are')
       return question
-        ? `${be} ${objSubj}${not ? ' not' : ''} ${verb.part} ${by}`
-        : `${objSubj} ${be}${not ? ' not' : ''} ${verb.part} ${by}`
+        ? `${be} ${subj}${not ? ' not' : ''} ${verb.part} ${by}`
+        : `${subj} ${be}${not ? ' not' : ''} ${verb.part} ${by}`
     }
-    case 'Perfekt':
+    case 'Perfekt': {
+      const have = is3 ? 'has' : 'have'
       return question
-        ? `has ${objSubj}${not ? ' not' : ''} been ${verb.part} ${by}`
-        : `${objSubj} has${not ? ' not' : ''} been ${verb.part} ${by}`
+        ? `${have} ${subj}${not ? ' not' : ''} been ${verb.part} ${by}`
+        : `${subj} ${have}${not ? ' not' : ''} been ${verb.part} ${by}`
+    }
     case 'Futur I':
       return question
-        ? `will ${objSubj}${not ? ' not' : ''} be ${verb.part} ${by}`
-        : `${objSubj} will${not ? ' not' : ''} be ${verb.part} ${by}`
+        ? `will ${subj}${not ? ' not' : ''} be ${verb.part} ${by}`
+        : `${subj} will${not ? ' not' : ''} be ${verb.part} ${by}`
   }
 }
 
